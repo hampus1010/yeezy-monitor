@@ -13,6 +13,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 WEBHOOK = os.environ.get("DISCORD_WEBHOOK", "").strip()
 BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
 CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "").strip()
+ROLE_ID = re.sub(r"\D", "", os.environ.get("DISCORD_ROLE_ID", ""))  # numeric id of the @yzy role
 STORE_ID = os.environ.get("SWELL_STORE_ID", "").strip() or "yzy-prod"
 PUBLIC_KEY = os.environ.get("SWELL_PUBLIC_KEY", "").strip()
 
@@ -182,23 +183,53 @@ def fmt_date(x=None):
         return x or "n/a"
 
 
-def post(title, desc, url=None, color=0x5865F2, image=None):
+def download_image(url):
+    """Download image bytes so we can attach them (Discord then doesn't need to reach the CDN)."""
+    try:
+        r = requests.get(url, headers=UA, timeout=20)
+        ct = r.headers.get("Content-Type", "")
+        if r.status_code == 200 and ct.startswith("image/") and 0 < len(r.content) < 7_500_000:
+            ext = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
+                   "image/gif": "gif"}.get(ct.split(";")[0], "png")
+            return r.content, f"product.{ext}", ct
+        log(f"image download not usable: HTTP {r.status_code} {ct} {len(r.content)} bytes")
+    except Exception as e:
+        log("image download failed:", e)
+    return None
+
+
+def post(title, desc, url=None, color=0x5865F2, image=None, ping=False):
     embed = {"title": title, "description": desc[:4000], "color": color,
              "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
-    if image:
-        embed["image"] = {"url": image}
     if url:
         embed["url"] = url
+    files = None
+    if image:
+        got = download_image(image)
+        if got:
+            data, fname, ct = got
+            embed["image"] = {"url": f"attachment://{fname}"}
+            files = {"files[0]": (fname, data, ct)}
+        else:
+            embed["image"] = {"url": image}   # fall back to letting Discord fetch it
+    payload = {"embeds": [embed]}
+    if ping and ROLE_ID:
+        payload["content"] = f"<@&{ROLE_ID}>"
+        payload["allowed_mentions"] = {"roles": [ROLE_ID]}
     try:
         if WEBHOOK:
-            r = requests.post(WEBHOOK, json={"embeds": [embed]}, timeout=15)
+            endpoint, headers = WEBHOOK, {}
         elif BOT_TOKEN and CHANNEL_ID:
-            r = requests.post(f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages",
-                              headers={"Authorization": f"Bot {BOT_TOKEN}"},
-                              json={"embeds": [embed]}, timeout=15)
+            endpoint = f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages"
+            headers = {"Authorization": f"Bot {BOT_TOKEN}"}
         else:
             log("[no discord configured]", title, desc)
             return
+        if files:
+            r = requests.post(endpoint, headers=headers, files=files,
+                              data={"payload_json": json.dumps(payload)}, timeout=30)
+        else:
+            r = requests.post(endpoint, headers=headers, json=payload, timeout=15)
         if r.status_code >= 300:
             log("discord error", r.status_code, r.text[:200])
     except Exception as e:
@@ -226,7 +257,7 @@ def diff(old, new):
         o = old.get(pid)
         if o is None:
             post("New product", f"**{p['name']}**\nPrice: {money(p['price'])}\nStock: {stock(p['stock_level'], p['stock_status'])}",
-                 link(p), 0x57F287, image=p.get("image")); n += 1
+                 link(p), 0x57F287, image=p.get("image"), ping=True); n += 1
             continue
         if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
             post("Price change",
@@ -236,13 +267,13 @@ def diff(old, new):
         if o["active"] != p["active"]:
             state = "now ACTIVE" if p["active"] else "now inactive"
             post("Visibility change", f"**{p['name']}** is {state}",
-                 link(p), 0xEB459E, image=p.get("image")); n += 1
+                 link(p), 0xEB459E, image=p.get("image"), ping=bool(p["active"])); n += 1
         if (o["stock_level"], o["stock_status"]) != (p["stock_level"], p["stock_status"]):
             was_out = not o["stock_level"] and o["stock_status"] != "available"
             now_in = bool(p["stock_level"]) or p["stock_status"] == "available"
             if was_out and now_in:
                 post("Restock", f"**{p['name']}**\nStock: {stock(p['stock_level'], p['stock_status'])}",
-                     link(p), 0x57F287, image=p.get("image"))
+                     link(p), 0x57F287, image=p.get("image"), ping=True)
             else:
                 post("Stock change",
                      f"**{p['name']}**\n{stock(o['stock_level'], o['stock_status'])} -> "
@@ -290,7 +321,7 @@ def main():
              f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
              f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}\n"
              f"Image URL: {latest.get('image') or 'none found'}",
-             link(latest), 0x57F287, image=latest.get("image"))
+             link(latest), 0x57F287, image=latest.get("image"), ping=True)
         return
 
     if old is None:
