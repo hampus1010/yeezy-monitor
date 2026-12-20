@@ -101,4 +101,56 @@ def normalize(results):
     out = {}
     for p in results:
         variants = (p.get("variants") or {}).get("results", []) if isinstance(p.get("variants"), dict) else []
-        out[p["id"]]
+        out[p["id"]] = {
+            "name": p.get("name"),
+            "slug": p.get("slug"),
+            "active": p.get("active", True),
+            "price": p.get("price"),
+            "sale_price": p.get("sale_price"),
+            "stock_level": p.get("stock_level"),
+            "stock_status": p.get("stock_status"),
+            "variants": {v["id"]: {"name": v.get("name"), "stock": v.get("stock_level"),
+                                   "price": v.get("price")} for v in variants},
+        }
+    return out
+
+
+# ---------- discord ----------
+def post(title, desc, url=None, color=0x5865F2):
+    embed = {"title": title, "description": desc[:4000], "color": color}
+    if url:
+        embed["url"] = url
+    try:
+        if WEBHOOK:
+            r = requests.post(WEBHOOK, json={"embeds": [embed]}, timeout=15)
+        elif BOT_TOKEN and CHANNEL_ID:
+            r = requests.post(f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages",
+                              headers={"Authorization": f"Bot {BOT_TOKEN}"},
+                              json={"embeds": [embed]}, timeout=15)
+        else:
+            log("[no discord configured]", title, desc)
+            return
+        if r.status_code >= 300:
+            log("discord error", r.status_code, r.text[:200])
+    except Exception as e:
+        log("discord exception", e)
+
+
+def link(p):
+    return f"{SITE}/products/{p['slug']}" if p.get("slug") else SITE
+
+
+def money(x):
+    return "n/a" if x is None else f"${x}"
+
+
+def diff(old, new):
+    n = 0
+    for pid, p in new.items():
+        o = old.get(pid)
+        if o is None:
+            post("🆕 New product", f"**{p['name']}**\nPrice: {money(p['price'])}\nStock: {p['stock_level']} ({p['stock_status']})",
+                 link(p), 0x57F287); n += 1
+            continue
+        if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
+            post("💲 Price change",
