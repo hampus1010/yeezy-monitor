@@ -129,6 +129,20 @@ def first_image(p):
     return find_image(p.get("images")) or find_image(p.get("variants")) or find_image(p)
 
 
+OG_RE = re.compile(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', re.I)
+
+
+def page_image(slug):
+    """Fallback: read og:image from the product page."""
+    try:
+        r = requests.get(f"{SITE}/products/{slug}", headers=UA, timeout=15)
+        m = OG_RE.search(r.text)
+        return m.group(1) if m else None
+    except Exception as e:
+        log("page_image failed:", e)
+        return None
+
+
 RAW = []
 
 
@@ -264,6 +278,9 @@ def main():
     if os.environ.get("TEST_LAST", "").strip() in ("1", "true"):
         latest = max(new.values(), key=lambda p: p.get("created") or "")
         log("TEST MODE: posting latest product:", latest["name"], latest.get("created"))
+        if not latest.get("image") and latest.get("slug"):
+            latest["image"] = page_image(latest["slug"])
+            log("TEST image from product page:", latest["image"])
         log("TEST image url:", latest.get("image"))
         raw = next((r for r in RAW if r.get("id") == next(k for k, v in new.items() if v is latest)), {})
         log("TEST raw product keys:", sorted(raw.keys()))
@@ -271,7 +288,8 @@ def main():
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
              f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
-             f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}",
+             f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}\n"
+             f"Image URL: {latest.get('image') or 'none found'}",
              link(latest), 0x57F287, image=latest.get("image"))
         return
 
