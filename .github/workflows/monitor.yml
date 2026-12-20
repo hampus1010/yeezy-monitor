@@ -34,6 +34,7 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          DISCORD_ROLE_ID: ${{ secrets.DISCORD_ROLE_ID }}
           SWELL_STORE_ID: ${{ secrets.SWELL_STORE_ID }}
           SWELL_PUBLIC_KEY: ${{ secrets.SWELL_PUBLIC_KEY }}
           TEST_LAST: ${{ inputs.test_last }}
