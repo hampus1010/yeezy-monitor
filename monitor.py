@@ -256,56 +256,86 @@ def link(p):
 
 
 def stock(level, status):
-    parts = [str(level)] if level is not None else []
+    parts = [f"{level:,}"] if isinstance(level, (int, float)) else []
     if status:
-        parts.append(str(status).replace("_", " "))
+        parts.append(str(status).replace("_", " ").capitalize())
     return " / ".join(parts) or "n/a"
 
 
 def money(x):
-    return "n/a" if x is None else f"${x}"
+    return "n/a" if x is None else f"${x:,.2f}"
+
+
+def unit_price(p):
+    return p["sale_price"] if p.get("sale_price") else p["price"]
 
 
 def diff(old, new):
     n = 0
     for pid, p in new.items():
         o = old.get(pid)
+        img = p.get("image")
         if o is None:
-            post("New product", f"**{p['name']}**\nPrice: {money(p['price'])}\nStock: {stock(p['stock_level'], p['stock_status'])}",
-                 link(p), 0x57F287, image=p.get("image"), ping=True); n += 1
+            p["sold"], p["revenue"] = 0, 0
+            post("New product",
+                 f"**{p['name']}**\nPrice: {money(p['price'])}\n"
+                 f"Stock: {stock(p['stock_level'], p['stock_status'])}",
+                 link(p), 0x57F287, image=img, ping=True); n += 1
             continue
+        p["sold"], p["revenue"] = o.get("sold", 0), o.get("revenue", 0)
+
         if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
             post("Price change",
-                 f"**{p['name']}**\n{money(o['price'])} -> {money(p['price'])}"
+                 f"**{p['name']}**\nPrice: {money(o['price'])} -> {money(p['price'])}"
                  f"\nSale: {money(o['sale_price'])} -> {money(p['sale_price'])}",
-                 link(p), 0xFEE75C, image=p.get("image")); n += 1
+                 link(p), 0xFEE75C, image=img); n += 1
+
         if o["active"] != p["active"]:
             state = "now ACTIVE" if p["active"] else "now inactive"
             post("Visibility change", f"**{p['name']}** is {state}",
-                 link(p), 0xEB459E, image=p.get("image"), ping=bool(p["active"])); n += 1
+                 link(p), 0xEB459E, image=img, ping=bool(p["active"])); n += 1
+
         if (o["stock_level"], o["stock_status"]) != (p["stock_level"], p["stock_status"]):
+            lines = [f"**{p['name']}**", f"Price: {money(unit_price(p))}",
+                     f"Stock: {stock(p['stock_level'], p['stock_status'])}"]
+            ol, nl = o["stock_level"], p["stock_level"]
+            if isinstance(ol, (int, float)) and isinstance(nl, (int, float)) and ol != nl:
+                lines.append(f"Stock change: {ol:,} -> {nl:,}")
+                if ol > nl:
+                    sold = ol - nl
+                    rev = sold * (unit_price(p) or 0)
+                    p["sold"] += sold
+                    p["revenue"] += rev
+                    lines += [f"Units sold: {sold:,}", f"Sale revenue: {money(rev)}",
+                              f"Tracked revenue: {money(p['revenue'])} ({p['sold']:,} units since tracking began)"]
+                else:
+                    lines.append(f"Units added: {nl - ol:,}")
+            if o["stock_status"] != p["stock_status"]:
+                lines.append(f"Status: {stock(None, o['stock_status'])} -> {stock(None, p['stock_status'])}")
             was_out = not o["stock_level"] and o["stock_status"] != "available"
             now_in = bool(p["stock_level"]) or p["stock_status"] == "available"
-            if was_out and now_in:
-                post("Restock", f"**{p['name']}**\nStock: {stock(p['stock_level'], p['stock_status'])}",
-                     link(p), 0x57F287, image=p.get("image"), ping=True)
-            else:
-                post("Stock change",
-                     f"**{p['name']}**\n{stock(o['stock_level'], o['stock_status'])} -> "
-                     f"{stock(p['stock_level'], p['stock_status'])}", link(p), 0x5865F2, image=p.get("image"))
+            restock = was_out and now_in
+            post("Restock" if restock else "Stock change", "\n".join(lines),
+                 link(p), 0x57F287 if restock else 0x5865F2, image=img, ping=restock)
             n += 1
+
+        var_lines = []
         for vid, v in p["variants"].items():
             ov = o["variants"].get(vid)
             if ov is None:
-                post("New variant", f"**{p['name']}** - {v['name']}\nStock: {v['stock']}",
-                     link(p), 0x57F287, image=p.get("image")); n += 1
+                var_lines.append(f"{v['name']}: new (stock {v['stock'] if v['stock'] is not None else 'n/a'})")
             elif ov["stock"] != v["stock"]:
-                post("Variant stock",
-                     f"**{p['name']}** - {v['name']}\n{ov['stock']} -> {v['stock']}",
-                     link(p), 0x5865F2, image=p.get("image")); n += 1
+                var_lines.append(f"{v['name']}: {ov['stock'] if ov['stock'] is not None else 'n/a'}"
+                                 f" -> {v['stock'] if v['stock'] is not None else 'n/a'}")
+        if var_lines:
+            more = f"\n(+{len(var_lines) - 15} more)" if len(var_lines) > 15 else ""
+            post("Variant stock", f"**{p['name']}**\n" + "\n".join(var_lines[:15]) + more,
+                 link(p), 0x5865F2, image=img); n += 1
+
     for pid, o in old.items():
         if pid not in new:
-            post("Product removed", f"**{o['name']}**", SITE, 0xED4245, image=o.get("image")); n += 1
+            post("Product removed", f"**{o['name']}**\nLast price: {money(o['price'])}",
+                 SITE, 0xED4245, image=o.get("image")); n += 1
     return n
 
 
