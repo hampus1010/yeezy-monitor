@@ -183,35 +183,50 @@ def fmt_date(x=None):
         return x or "n/a"
 
 
+TEST_MODE = os.environ.get("TEST_LAST", "").strip() in ("1", "true")
+MAGIC = [(b"\x89PNG", "image/png", "png"), (b"\xff\xd8\xff", "image/jpeg", "jpg"),
+         (b"RIFF", "image/webp", "webp"), (b"GIF8", "image/gif", "gif")]
+
+
 def download_image(url):
-    """Download image bytes so we can attach them (Discord then doesn't need to reach the CDN)."""
+    """Download image bytes so we can attach them. Returns ((data, name, ctype), reason)."""
     try:
-        r = requests.get(url, headers=UA, timeout=20)
-        ct = r.headers.get("Content-Type", "")
-        if r.status_code == 200 and ct.startswith("image/") and 0 < len(r.content) < 7_500_000:
-            ext = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
-                   "image/gif": "gif"}.get(ct.split(";")[0], "png")
-            return r.content, f"product.{ext}", ct
-        log(f"image download not usable: HTTP {r.status_code} {ct} {len(r.content)} bytes")
+        r = requests.get(url, headers={**UA, "Referer": SITE + "/", "Origin": SITE,
+                                       "Accept": "image/avif,image/webp,image/png,image/*,*/*;q=0.8"},
+                         timeout=20)
+        if r.status_code != 200:
+            return None, f"HTTP {r.status_code}"
+        data = r.content
+        if not data or len(data) > 7_500_000:
+            return None, f"bad size {len(data)} bytes"
+        for sig, ctype, ext in MAGIC:
+            if data.startswith(sig):
+                return (data, f"product.{ext}", ctype), "ok"
+        return None, f"not an image ({r.headers.get('Content-Type', '?')})"
     except Exception as e:
-        log("image download failed:", e)
-    return None
+        return None, f"error {e}"
 
 
 def post(title, desc, url=None, color=0x5865F2, image=None, ping=False):
+    files = None
+    thumb = None
+    if image:
+        got, reason = download_image(image)
+        log(f"image {image}: {reason}")
+        if got:
+            data, fname, ct = got
+            thumb = f"attachment://{fname}"
+            files = {"files[0]": (fname, data, ct)}
+        else:
+            thumb = image   # let Discord try to fetch it itself
+        if TEST_MODE:
+            desc += f"\nImage: {'attached' if got else 'failed (' + reason + ')'}"
     embed = {"title": title, "description": desc[:4000], "color": color,
              "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
     if url:
         embed["url"] = url
-    files = None
-    if image:
-        got = download_image(image)
-        if got:
-            data, fname, ct = got
-            embed["image"] = {"url": f"attachment://{fname}"}
-            files = {"files[0]": (fname, data, ct)}
-        else:
-            embed["image"] = {"url": image}   # fall back to letting Discord fetch it
+    if thumb:
+        embed["thumbnail"] = {"url": thumb}
     payload = {"embeds": [embed]}
     if ping and ROLE_ID:
         payload["content"] = f"<@&{ROLE_ID}>"
