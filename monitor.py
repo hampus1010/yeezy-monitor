@@ -99,15 +99,41 @@ def fetch_products():
     raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
 
 
-def first_image(p):
-    for im in p.get("images") or []:
-        url = (im.get("file") or {}).get("url")
-        if url:
+IMG_RE = re.compile(r'^https?://\S+\.(?:jpe?g|png|webp|gif)(?:\?\S*)?$', re.I)
+
+
+def find_image(obj, depth=0):
+    """Return first image-looking URL anywhere in a Swell object (images, variants, content...)."""
+    if depth > 6:
+        return None
+    if isinstance(obj, str):
+        return obj if IMG_RE.match(obj) else None
+    if isinstance(obj, dict):
+        url = obj.get("url")
+        if isinstance(url, str) and url.startswith("http") and (
+                IMG_RE.match(url) or "cdn.schema.io" in url or "/images/" in url):
             return url
+        for v in obj.values():
+            r = find_image(v, depth + 1)
+            if r:
+                return r
+    if isinstance(obj, list):
+        for v in obj:
+            r = find_image(v, depth + 1)
+            if r:
+                return r
     return None
 
 
+def first_image(p):
+    return find_image(p.get("images")) or find_image(p.get("variants")) or find_image(p)
+
+
+RAW = []
+
+
 def normalize(results):
+    RAW[:] = results
     out = {}
     for p in results:
         variants = (p.get("variants") or {}).get("results", []) if isinstance(p.get("variants"), dict) else []
@@ -238,6 +264,10 @@ def main():
     if os.environ.get("TEST_LAST", "").strip() in ("1", "true"):
         latest = max(new.values(), key=lambda p: p.get("created") or "")
         log("TEST MODE: posting latest product:", latest["name"], latest.get("created"))
+        log("TEST image url:", latest.get("image"))
+        raw = next((r for r in RAW if r.get("id") == next(k for k, v in new.items() if v is latest)), {})
+        log("TEST raw product keys:", sorted(raw.keys()))
+        log("TEST raw images:", json.dumps(raw.get("images"))[:600])
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
              f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
