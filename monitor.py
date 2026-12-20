@@ -1,0 +1,228 @@
+"""Yeezy.com (Swell) monitor -> Discord. Runs once per invocation (GitHub Actions cron)."""
+import base64, json, os, re, sys
+from urllib.parse import urljoin
+import requests
+
+SITE = "https://yeezy.com"
+STATE_FILE = "state.json"
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
+
+WEBHOOK = os.environ.get("DISCORD_WEBHOOK", "").strip()
+BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "").strip()
+STORE_ID = os.environ.get("SWELL_STORE_ID", "").strip() or "yzy-prod"
+PUBLIC_KEY = os.environ.get("SWELL_PUBLIC_KEY", "").strip()
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ---------- key discovery ----------
+KEY_RE = re.compile(r'pk_(?:live_|test_)?[A-Za-z0-9]{16,}')
+JS_REF_RE = re.compile(r'["\'`(]((?:\.{0,2}/|/)?[A-Za-z0-9_\-./@]+\.(?:js|mjs)(?:\?[^"\'`)\s]*)?)["\'`)]')
+
+
+def discover_key():
+    """Crawl the site's JS (following chunk references) looking for a Swell public key."""
+    r = requests.get(SITE, headers=UA, timeout=20)
+    r.raise_for_status()
+    html = r.text
+    log(f"homepage: {len(html)} chars")
+    m = KEY_RE.search(html)
+    if m:
+        log("key found in homepage HTML")
+        return None, m.group(0)
+
+    queue = [urljoin(SITE + "/", s) for s in JS_REF_RE.findall(html)]
+    seen, store, key = set(), None, None
+    while queue and len(seen) < 80 and not key:
+        url = queue.pop(0).split("#")[0]
+        if url in seen or not url.startswith(SITE):
+            continue
+        seen.add(url)
+        try:
+            js = requests.get(url, headers=UA, timeout=30).text
+        except Exception as e:
+            log("  skip", url, e)
+            continue
+        log(f"  scanned {url} ({len(js)} chars)")
+        m = KEY_RE.search(js)
+        if m:
+            key = m.group(0)
+            log("  >>> key found in", url)
+        for sm in re.finditer(r'([a-z0-9-]+)\.swell\.store', js):
+            if sm.group(1) not in ("api", "cdn"):
+                store = sm.group(1)
+        for ref in JS_REF_RE.findall(js):
+            queue.append(urljoin(url, ref))
+    log(f"scanned {len(seen)} JS files; store hint: {store}; key found: {bool(key)}")
+    return store, key
+
+
+# ---------- fetching products ----------
+def candidates(store, key):
+    b = lambda s: base64.b64encode(s.encode()).decode()
+    yield f"{store}.swell.store/api + raw key", \
+        f"https://{store}.swell.store/api/products", {"Authorization": key}
+    yield f"{store}.swell.store/api + basic(key)", \
+        f"https://{store}.swell.store/api/products", {"Authorization": "Basic " + b(key)}
+    yield f"{store}.swell.store/api + basic(key:)", \
+        f"https://{store}.swell.store/api/products", {"Authorization": "Basic " + b(key + ":")}
+    yield "api.swell.store + basic(store:key)", \
+        "https://api.swell.store/products", {"Authorization": "Basic " + b(f"{store}:{key}")}
+
+
+def fetch_products():
+    store, key = STORE_ID, PUBLIC_KEY
+    if not key:
+        found_store, key = discover_key()
+        store = found_store or store
+    if not key:
+        raise RuntimeError("Could not find a Swell public key. Set SWELL_PUBLIC_KEY secret "
+                           "(see README step: DevTools -> Network).")
+    log(f"using store id: {store}")
+    last = None
+    for name, url, headers in candidates(store, key):
+        try:
+            r = requests.get(url, headers={**UA, **headers},
+                             params={"limit": 100, "expand": "variants"}, timeout=20)
+            log(f"  try {name}: HTTP {r.status_code}")
+            if r.status_code == 200 and "results" in r.json():
+                return normalize(r.json()["results"])
+            last = f"{name}: HTTP {r.status_code} {r.text[:200]}"
+        except Exception as e:
+            last = f"{name}: {e}"
+    raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
+
+
+def normalize(results):
+    out = {}
+    for p in results:
+        variants = (p.get("variants") or {}).get("results", []) if isinstance(p.get("variants"), dict) else []
+        out[p["id"]] = {
+            "name": p.get("name"),
+            "slug": p.get("slug"),
+            "created": p.get("date_created") or "",
+            "active": p.get("active", True),
+            "price": p.get("price"),
+            "sale_price": p.get("sale_price"),
+            "stock_level": p.get("stock_level"),
+            "stock_status": p.get("stock_status"),
+            "variants": {v["id"]: {"name": v.get("name"), "stock": v.get("stock_level"),
+                                   "price": v.get("price")} for v in variants},
+        }
+    return out
+
+
+# ---------- discord ----------
+def post(title, desc, url=None, color=0x5865F2):
+    embed = {"title": title, "description": desc[:4000], "color": color}
+    if url:
+        embed["url"] = url
+    try:
+        if WEBHOOK:
+            r = requests.post(WEBHOOK, json={"embeds": [embed]}, timeout=15)
+        elif BOT_TOKEN and CHANNEL_ID:
+            r = requests.post(f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages",
+                              headers={"Authorization": f"Bot {BOT_TOKEN}"},
+                              json={"embeds": [embed]}, timeout=15)
+        else:
+            log("[no discord configured]", title, desc)
+            return
+        if r.status_code >= 300:
+            log("discord error", r.status_code, r.text[:200])
+    except Exception as e:
+        log("discord exception", e)
+
+
+def link(p):
+    return f"{SITE}/products/{p['slug']}" if p.get("slug") else SITE
+
+
+def money(x):
+    return "n/a" if x is None else f"${x}"
+
+
+def diff(old, new):
+    n = 0
+    for pid, p in new.items():
+        o = old.get(pid)
+        if o is None:
+            post("New product", f"**{p['name']}**\nPrice: {money(p['price'])}\nStock: {p['stock_level']} ({p['stock_status']})",
+                 link(p), 0x57F287); n += 1
+            continue
+        if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
+            post("Price change",
+                 f"**{p['name']}**\n{money(o['price'])} -> {money(p['price'])}"
+                 f"\nSale: {money(o['sale_price'])} -> {money(p['sale_price'])}",
+                 link(p), 0xFEE75C); n += 1
+        if o["active"] != p["active"]:
+            state = "now ACTIVE" if p["active"] else "now inactive"
+            post("Visibility change", f"**{p['name']}** is {state}",
+                 link(p), 0xEB459E); n += 1
+        if (o["stock_level"], o["stock_status"]) != (p["stock_level"], p["stock_status"]):
+            was_out = not o["stock_level"] and o["stock_status"] != "available"
+            now_in = bool(p["stock_level"]) or p["stock_status"] == "available"
+            if was_out and now_in:
+                post("Restock", f"**{p['name']}**\nStock: {p['stock_level']} ({p['stock_status']})",
+                     link(p), 0x57F287)
+            else:
+                post("Stock change",
+                     f"**{p['name']}**\n{o['stock_level']} ({o['stock_status']}) -> "
+                     f"{p['stock_level']} ({p['stock_status']})", link(p), 0x5865F2)
+            n += 1
+        for vid, v in p["variants"].items():
+            ov = o["variants"].get(vid)
+            if ov is None:
+                post("New variant", f"**{p['name']}** - {v['name']}\nStock: {v['stock']}",
+                     link(p), 0x57F287); n += 1
+            elif ov["stock"] != v["stock"]:
+                post("Variant stock",
+                     f"**{p['name']}** - {v['name']}\n{ov['stock']} -> {v['stock']}",
+                     link(p), 0x5865F2); n += 1
+    for pid, o in old.items():
+        if pid not in new:
+            post("Product removed", f"**{o['name']}**", SITE, 0xED4245); n += 1
+    return n
+
+
+def main():
+    old = None
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, encoding="utf-8") as f:
+                old = json.load(f)
+        except Exception as e:
+            log("could not read state:", e)
+
+    new = fetch_products()
+    log(f"fetched {len(new)} products")
+
+    if os.environ.get("TEST_LAST", "").strip() in ("1", "true"):
+        latest = max(new.values(), key=lambda p: p.get("created") or "")
+        log("TEST MODE: posting latest product:", latest["name"], latest.get("created"))
+        post("TEST - Latest product",
+             f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
+             f"Stock: {latest['stock_level']} ({latest['stock_status']})\n"
+             f"Created: {latest.get('created') or 'n/a'}",
+             link(latest), 0x57F287)
+        return
+
+    if old is None:
+        log("first run: saving baseline, no alerts")
+    else:
+        n = diff(old, new)
+        log(f"{n} change(s) posted")
+
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(new, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        log("ERROR:", e)
+        sys.exit(1)
