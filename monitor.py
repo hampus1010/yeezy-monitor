@@ -1,5 +1,7 @@
 """Yeezy.com (Swell) monitor -> Discord. Runs once per invocation (GitHub Actions cron)."""
 import base64, json, os, re, sys
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from urllib.parse import urljoin
 import requests
 
@@ -97,6 +99,14 @@ def fetch_products():
     raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
 
 
+def first_image(p):
+    for im in p.get("images") or []:
+        url = (im.get("file") or {}).get("url")
+        if url:
+            return url
+    return None
+
+
 def normalize(results):
     out = {}
     for p in results:
@@ -104,6 +114,7 @@ def normalize(results):
         out[p["id"]] = {
             "name": p.get("name"),
             "slug": p.get("slug"),
+            "image": first_image(p),
             "created": p.get("date_created") or "",
             "active": p.get("active", True),
             "price": p.get("price"),
@@ -117,8 +128,25 @@ def normalize(results):
 
 
 # ---------- discord ----------
-def post(title, desc, url=None, color=0x5865F2):
-    embed = {"title": title, "description": desc[:4000], "color": color}
+TZ = ZoneInfo("Europe/Stockholm")
+MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+
+def fmt_date(x=None):
+    """ISO string (or now) -> '20 dec 2026 23:13' in Swedish time."""
+    try:
+        d = datetime.fromisoformat(x.replace("Z", "+00:00")) if x else datetime.now(timezone.utc)
+        d = d.astimezone(TZ)
+        return f"{d.day} {MONTHS[d.month - 1]} {d.year} {d:%H:%M}"
+    except Exception:
+        return x or "n/a"
+
+
+def post(title, desc, url=None, color=0x5865F2, image=None):
+    embed = {"title": title, "description": desc[:4000], "color": color,
+             "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
+    if image:
+        embed["image"] = {"url": image}
     if url:
         embed["url"] = url
     try:
@@ -141,6 +169,13 @@ def link(p):
     return f"{SITE}/products/{p['slug']}" if p.get("slug") else SITE
 
 
+def stock(level, status):
+    parts = [str(level)] if level is not None else []
+    if status:
+        parts.append(str(status).replace("_", " "))
+    return " / ".join(parts) or "n/a"
+
+
 def money(x):
     return "n/a" if x is None else f"${x}"
 
@@ -150,41 +185,41 @@ def diff(old, new):
     for pid, p in new.items():
         o = old.get(pid)
         if o is None:
-            post("New product", f"**{p['name']}**\nPrice: {money(p['price'])}\nStock: {p['stock_level']} ({p['stock_status']})",
-                 link(p), 0x57F287); n += 1
+            post("New product", f"**{p['name']}**\nPrice: {money(p['price'])}\nStock: {stock(p['stock_level'], p['stock_status'])}",
+                 link(p), 0x57F287, image=p.get("image")); n += 1
             continue
         if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
             post("Price change",
                  f"**{p['name']}**\n{money(o['price'])} -> {money(p['price'])}"
                  f"\nSale: {money(o['sale_price'])} -> {money(p['sale_price'])}",
-                 link(p), 0xFEE75C); n += 1
+                 link(p), 0xFEE75C, image=p.get("image")); n += 1
         if o["active"] != p["active"]:
             state = "now ACTIVE" if p["active"] else "now inactive"
             post("Visibility change", f"**{p['name']}** is {state}",
-                 link(p), 0xEB459E); n += 1
+                 link(p), 0xEB459E, image=p.get("image")); n += 1
         if (o["stock_level"], o["stock_status"]) != (p["stock_level"], p["stock_status"]):
             was_out = not o["stock_level"] and o["stock_status"] != "available"
             now_in = bool(p["stock_level"]) or p["stock_status"] == "available"
             if was_out and now_in:
-                post("Restock", f"**{p['name']}**\nStock: {p['stock_level']} ({p['stock_status']})",
-                     link(p), 0x57F287)
+                post("Restock", f"**{p['name']}**\nStock: {stock(p['stock_level'], p['stock_status'])}",
+                     link(p), 0x57F287, image=p.get("image"))
             else:
                 post("Stock change",
-                     f"**{p['name']}**\n{o['stock_level']} ({o['stock_status']}) -> "
-                     f"{p['stock_level']} ({p['stock_status']})", link(p), 0x5865F2)
+                     f"**{p['name']}**\n{stock(o['stock_level'], o['stock_status'])} -> "
+                     f"{stock(p['stock_level'], p['stock_status'])}", link(p), 0x5865F2, image=p.get("image"))
             n += 1
         for vid, v in p["variants"].items():
             ov = o["variants"].get(vid)
             if ov is None:
                 post("New variant", f"**{p['name']}** - {v['name']}\nStock: {v['stock']}",
-                     link(p), 0x57F287); n += 1
+                     link(p), 0x57F287, image=p.get("image")); n += 1
             elif ov["stock"] != v["stock"]:
                 post("Variant stock",
                      f"**{p['name']}** - {v['name']}\n{ov['stock']} -> {v['stock']}",
-                     link(p), 0x5865F2); n += 1
+                     link(p), 0x5865F2, image=p.get("image")); n += 1
     for pid, o in old.items():
         if pid not in new:
-            post("Product removed", f"**{o['name']}**", SITE, 0xED4245); n += 1
+            post("Product removed", f"**{o['name']}**", SITE, 0xED4245, image=o.get("image")); n += 1
     return n
 
 
@@ -205,9 +240,9 @@ def main():
         log("TEST MODE: posting latest product:", latest["name"], latest.get("created"))
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
-             f"Stock: {latest['stock_level']} ({latest['stock_status']})\n"
-             f"Created: {latest.get('created') or 'n/a'}",
-             link(latest), 0x57F287)
+             f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
+             f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}",
+             link(latest), 0x57F287, image=latest.get("image"))
         return
 
     if old is None:
