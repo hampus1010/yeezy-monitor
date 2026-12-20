@@ -183,6 +183,8 @@ def fmt_date(x=None):
         return x or "n/a"
 
 
+# "thumbnail" = small picture top right, "large" = big picture under the text
+IMAGE_STYLE = os.environ.get("IMAGE_STYLE", "").strip().lower() or "thumbnail"
 TEST_MODE = os.environ.get("TEST_LAST", "").strip() in ("1", "true")
 MAGIC = [(b"\x89PNG", "image/png", "png"), (b"\xff\xd8\xff", "image/jpeg", "jpg"),
          (b"RIFF", "image/webp", "webp"), (b"GIF8", "image/gif", "gif")]
@@ -221,12 +223,14 @@ def post(title, desc, url=None, color=0x5865F2, image=None, ping=False):
             thumb = image   # let Discord try to fetch it itself
         if TEST_MODE:
             desc += f"\nImage: {'attached' if got else 'failed (' + reason + ')'}"
+    if url and url != SITE:
+        desc += f"\n\n[Buy on yeezy.com]({url})"
     embed = {"title": title, "description": desc[:4000], "color": color,
              "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
     if url:
         embed["url"] = url
     if thumb:
-        embed["thumbnail"] = {"url": thumb}
+        embed["image" if IMAGE_STYLE == "large" else "thumbnail"] = {"url": thumb}
     payload = {"embeds": [embed]}
     if ping and ROLE_ID:
         payload["content"] = f"<@&{ROLE_ID}>"
