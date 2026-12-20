@@ -139,7 +139,7 @@ TEST_MODE = os.environ.get("TEST_LAST", "").strip() in ("1", "true")
 
 def post(title, desc, url=None, color=0x5865F2, ping=False):
     if url and url != SITE:
-        desc += f"\n\n[Cop on Yeezy.com]({url})"
+        desc += f"\n\n**[Cop on Yeezy.com]({url})**"
     embed = {"title": title, "description": desc[:4000], "color": color,
              "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
     if url:
@@ -176,6 +176,13 @@ def stock(level, status):
 
 def money(x):
     return "n/a" if x is None else f"${x:,.2f}"
+
+
+def is_in(level, status):
+    """Purchasable? Trust the status when present, otherwise the stock level."""
+    if status:
+        return status in ("in_stock", "available", "backorder")
+    return isinstance(level, (int, float)) and level > 0
 
 
 def unit_price(p):
@@ -223,9 +230,7 @@ def diff(old, new):
                     lines.append(f"Units added: {nl - ol:,}")
             if o["stock_status"] != p["stock_status"]:
                 lines.append(f"Status: {stock(None, o['stock_status'])} -> {stock(None, p['stock_status'])}")
-            was_out = not o["stock_level"] and o["stock_status"] != "available"
-            now_in = bool(p["stock_level"]) or p["stock_status"] == "available"
-            restock = was_out and now_in
+            restock = not is_in(o["stock_level"], o["stock_status"]) and is_in(p["stock_level"], p["stock_status"])
             post("Restock" if restock else "Stock change", "\n".join(lines),
                  link(p), 0x57F287 if restock else 0x5865F2, ping=restock)
             n += 1
@@ -261,6 +266,9 @@ def main():
 
     new = fetch_products()
     log(f"fetched {len(new)} products")
+    if old and len(new) < max(1, len(old) // 2):
+        raise RuntimeError(f"Suspicious result: {len(new)} products now vs {len(old)} in state; "
+                           "not posting or saving (probably a partial API answer).")
 
     if os.environ.get("TEST_LAST", "").strip() in ("1", "true"):
         latest = max(new.values(), key=lambda p: p.get("created") or "")
