@@ -100,62 +100,13 @@ def fetch_products():
     raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
 
 
-IMG_RE = re.compile(r'^https?://\S+\.(?:jpe?g|png|webp|gif)(?:\?\S*)?$', re.I)
-
-
-def find_image(obj, depth=0):
-    """Return first image-looking URL anywhere in a Swell object (images, variants, content...)."""
-    if depth > 6:
-        return None
-    if isinstance(obj, str):
-        return obj if IMG_RE.match(obj) else None
-    if isinstance(obj, dict):
-        url = obj.get("url")
-        if isinstance(url, str) and url.startswith("http") and (
-                IMG_RE.match(url) or "cdn.schema.io" in url or "/images/" in url):
-            return url
-        for v in obj.values():
-            r = find_image(v, depth + 1)
-            if r:
-                return r
-    if isinstance(obj, list):
-        for v in obj:
-            r = find_image(v, depth + 1)
-            if r:
-                return r
-    return None
-
-
-def first_image(p):
-    return find_image(p.get("images")) or find_image(p.get("variants")) or find_image(p)
-
-
-OG_RE = re.compile(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', re.I)
-
-
-def page_image(slug):
-    """Fallback: read og:image from the product page."""
-    try:
-        r = requests.get(f"{SITE}/products/{slug}", headers=UA, timeout=15)
-        m = OG_RE.search(r.text)
-        return m.group(1) if m else None
-    except Exception as e:
-        log("page_image failed:", e)
-        return None
-
-
-RAW = []
-
-
 def normalize(results):
-    RAW[:] = results
     out = {}
     for p in results:
         variants = (p.get("variants") or {}).get("results", []) if isinstance(p.get("variants"), dict) else []
         out[p["id"]] = {
             "name": p.get("name"),
             "slug": p.get("slug"),
-            "image": first_image(p),
             "created": p.get("date_created") or "",
             "active": p.get("active", True),
             "price": p.get("price"),
@@ -183,72 +134,29 @@ def fmt_date(x=None):
         return x or "n/a"
 
 
-# "thumbnail" = small picture top right, "large" = big picture under the text
-IMAGE_STYLE = os.environ.get("IMAGE_STYLE", "").strip().lower() or "thumbnail"
 TEST_MODE = os.environ.get("TEST_LAST", "").strip() in ("1", "true")
-MAGIC = [(b"\x89PNG", "image/png", "png"), (b"\xff\xd8\xff", "image/jpeg", "jpg"),
-         (b"RIFF", "image/webp", "webp"), (b"GIF8", "image/gif", "gif")]
 
 
-def download_image(url):
-    """Download image bytes so we can attach them. Returns ((data, name, ctype), reason)."""
-    try:
-        r = requests.get(url, headers={**UA, "Referer": SITE + "/", "Origin": SITE,
-                                       "Accept": "image/avif,image/webp,image/png,image/*,*/*;q=0.8"},
-                         timeout=20)
-        if r.status_code != 200:
-            return None, f"HTTP {r.status_code}"
-        data = r.content
-        if not data or len(data) > 7_500_000:
-            return None, f"bad size {len(data)} bytes"
-        for sig, ctype, ext in MAGIC:
-            if data.startswith(sig):
-                return (data, f"product.{ext}", ctype), "ok"
-        return None, f"not an image ({r.headers.get('Content-Type', '?')})"
-    except Exception as e:
-        return None, f"error {e}"
-
-
-def post(title, desc, url=None, color=0x5865F2, image=None, ping=False):
-    files = None
-    thumb = None
-    if image:
-        got, reason = download_image(image)
-        log(f"image {image}: {reason}")
-        if got:
-            data, fname, ct = got
-            thumb = f"attachment://{fname}"
-            files = {"files[0]": (fname, data, ct)}
-        else:
-            thumb = image   # let Discord try to fetch it itself
-        if TEST_MODE:
-            desc += f"\nImage: {'attached' if got else 'failed (' + reason + ')'}"
+def post(title, desc, url=None, color=0x5865F2, ping=False):
     if url and url != SITE:
-        desc += f"\n\n[Buy on yeezy.com]({url})"
+        desc += f"\n\n[Cop on Yeezy.com]({url})"
     embed = {"title": title, "description": desc[:4000], "color": color,
              "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
     if url:
         embed["url"] = url
-    if thumb:
-        embed["image" if IMAGE_STYLE == "large" else "thumbnail"] = {"url": thumb}
     payload = {"embeds": [embed]}
     if ping and ROLE_ID:
         payload["content"] = f"<@&{ROLE_ID}>"
         payload["allowed_mentions"] = {"roles": [ROLE_ID]}
     try:
         if WEBHOOK:
-            endpoint, headers = WEBHOOK, {}
+            r = requests.post(WEBHOOK, json=payload, timeout=15)
         elif BOT_TOKEN and CHANNEL_ID:
-            endpoint = f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages"
-            headers = {"Authorization": f"Bot {BOT_TOKEN}"}
+            r = requests.post(f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages",
+                              headers={"Authorization": f"Bot {BOT_TOKEN}"}, json=payload, timeout=15)
         else:
             log("[no discord configured]", title, desc)
             return
-        if files:
-            r = requests.post(endpoint, headers=headers, files=files,
-                              data={"payload_json": json.dumps(payload)}, timeout=30)
-        else:
-            r = requests.post(endpoint, headers=headers, json=payload, timeout=15)
         if r.status_code >= 300:
             log("discord error", r.status_code, r.text[:200])
     except Exception as e:
@@ -278,13 +186,12 @@ def diff(old, new):
     n = 0
     for pid, p in new.items():
         o = old.get(pid)
-        img = p.get("image")
         if o is None:
             p["sold"], p["revenue"] = 0, 0
             post("New product",
                  f"**{p['name']}**\nPrice: {money(p['price'])}\n"
                  f"Stock: {stock(p['stock_level'], p['stock_status'])}",
-                 link(p), 0x57F287, image=img, ping=True); n += 1
+                 link(p), 0x57F287, ping=True); n += 1
             continue
         p["sold"], p["revenue"] = o.get("sold", 0), o.get("revenue", 0)
 
@@ -292,12 +199,12 @@ def diff(old, new):
             post("Price change",
                  f"**{p['name']}**\nPrice: {money(o['price'])} -> {money(p['price'])}"
                  f"\nSale: {money(o['sale_price'])} -> {money(p['sale_price'])}",
-                 link(p), 0xFEE75C, image=img); n += 1
+                 link(p), 0xFEE75C); n += 1
 
         if o["active"] != p["active"]:
             state = "now ACTIVE" if p["active"] else "now inactive"
             post("Visibility change", f"**{p['name']}** is {state}",
-                 link(p), 0xEB459E, image=img, ping=bool(p["active"])); n += 1
+                 link(p), 0xEB459E, ping=bool(p["active"])); n += 1
 
         if (o["stock_level"], o["stock_status"]) != (p["stock_level"], p["stock_status"]):
             lines = [f"**{p['name']}**", f"Price: {money(unit_price(p))}",
@@ -320,7 +227,7 @@ def diff(old, new):
             now_in = bool(p["stock_level"]) or p["stock_status"] == "available"
             restock = was_out and now_in
             post("Restock" if restock else "Stock change", "\n".join(lines),
-                 link(p), 0x57F287 if restock else 0x5865F2, image=img, ping=restock)
+                 link(p), 0x57F287 if restock else 0x5865F2, ping=restock)
             n += 1
 
         var_lines = []
@@ -334,12 +241,12 @@ def diff(old, new):
         if var_lines:
             more = f"\n(+{len(var_lines) - 15} more)" if len(var_lines) > 15 else ""
             post("Variant stock", f"**{p['name']}**\n" + "\n".join(var_lines[:15]) + more,
-                 link(p), 0x5865F2, image=img); n += 1
+                 link(p), 0x5865F2); n += 1
 
     for pid, o in old.items():
         if pid not in new:
             post("Product removed", f"**{o['name']}**\nLast price: {money(o['price'])}",
-                 SITE, 0xED4245, image=o.get("image")); n += 1
+                 SITE, 0xED4245); n += 1
     return n
 
 
@@ -358,19 +265,11 @@ def main():
     if os.environ.get("TEST_LAST", "").strip() in ("1", "true"):
         latest = max(new.values(), key=lambda p: p.get("created") or "")
         log("TEST MODE: posting latest product:", latest["name"], latest.get("created"))
-        if not latest.get("image") and latest.get("slug"):
-            latest["image"] = page_image(latest["slug"])
-            log("TEST image from product page:", latest["image"])
-        log("TEST image url:", latest.get("image"))
-        raw = next((r for r in RAW if r.get("id") == next(k for k, v in new.items() if v is latest)), {})
-        log("TEST raw product keys:", sorted(raw.keys()))
-        log("TEST raw images:", json.dumps(raw.get("images"))[:600])
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
              f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
-             f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}\n"
-             f"Image URL: {latest.get('image') or 'none found'}",
-             link(latest), 0x57F287, image=latest.get("image"), ping=True)
+             f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}",
+             link(latest), 0x57F287, ping=True)
         return
 
     if old is None:
