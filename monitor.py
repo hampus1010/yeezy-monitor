@@ -101,6 +101,19 @@ def fetch_products():
     raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
 
 
+IMAGES = {}  # product slug -> first image url (filled from the API and from state.json)
+
+
+def first_image(p):
+    """First product image URL from a Swell product, or None."""
+    for im in p.get("images") or []:
+        f = im.get("file") if isinstance(im, dict) else None
+        u = f.get("url") if isinstance(f, dict) else None
+        if u:
+            return u
+    return None
+
+
 def normalize(results):
     out = {}
     for p in results:
@@ -108,6 +121,7 @@ def normalize(results):
         out[p["id"]] = {
             "name": p.get("name"),
             "slug": p.get("slug"),
+            "image": first_image(p),
             "created": p.get("date_created") or "",
             "active": p.get("active", True),
             "price": p.get("price"),
@@ -145,6 +159,9 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
              "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
     if url:
         embed["url"] = url
+        img = IMAGES.get(url.rsplit("/", 1)[-1])
+        if img:
+            embed["image"] = {"url": img}
     payload = {"embeds": [embed]}
     if ping and ROLE_ID:
         payload["content"] = f"<@&{ROLE_ID}>"
@@ -281,6 +298,10 @@ def main():
             log("could not read state:", e)
 
     new = fetch_products()
+    for src in ((old or {}), new):
+        for pr in src.values():
+            if pr.get("slug") and pr.get("image"):
+                IMAGES[pr["slug"]] = pr["image"]
     log(f"fetched {len(new)} products")
     if old and len(new) < max(1, len(old) // 2):
         raise RuntimeError(f"Suspicious result: {len(new)} products now vs {len(old)} in state; "
