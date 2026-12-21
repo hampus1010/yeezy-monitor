@@ -105,19 +105,56 @@ IMAGES = {}   # product slug -> first image url (filled from the API and from st
 CREATED = {}  # product slug -> date the product was created/went live (ISO string)
 
 
+IMG_URL_RE = re.compile(r'^https?://\S+?\.(?:png|jpe?g|webp|gif)(?:\?\S*)?$', re.I)
+RAW = {}  # product id -> raw API product (only used for the test-mode debug output)
+
+
+def find_image_url(obj):
+    """Depth-first search for the first string that looks like an image URL."""
+    if isinstance(obj, str):
+        return obj if IMG_URL_RE.match(obj) else None
+    if isinstance(obj, dict):
+        for k in ("url", "file", "src"):
+            if k in obj:
+                u = find_image_url(obj[k])
+                if u:
+                    return u
+        for v in obj.values():
+            u = find_image_url(v)
+            if u:
+                return u
+    if isinstance(obj, list):
+        for v in obj:
+            u = find_image_url(v)
+            if u:
+                return u
+    return None
+
+
+def clean_image(u):
+    """Use the original file, not yeezy.com's resized/avif cdn-cgi copy (Discord can't show avif)."""
+    if u and "/cdn-cgi/image/" in u:
+        rest = u.split("/cdn-cgi/image/", 1)[1]
+        if "/" in rest:
+            return rest.split("/", 1)[1]
+    return u
+
+
 def first_image(p):
     """First product image URL from a Swell product, or None."""
     for im in p.get("images") or []:
         f = im.get("file") if isinstance(im, dict) else None
         u = f.get("url") if isinstance(f, dict) else None
         if u:
-            return u
-    return None
+            return clean_image(u)
+    # fallback: any image-looking URL anywhere in the product (images, content, meta ...)
+    return clean_image(find_image_url(p))
 
 
 def normalize(results):
     out = {}
     for p in results:
+        RAW[p["id"]] = p
         variants = (p.get("variants") or {}).get("results", []) if isinstance(p.get("variants"), dict) else []
         out[p["id"]] = {
             "name": p.get("name"),
@@ -314,6 +351,13 @@ def main():
     if os.environ.get("TEST_LAST", "").strip() in ("1", "true"):
         latest = max(new.values(), key=lambda p: p.get("created") or "")
         log("TEST MODE: posting latest product:", latest["name"], latest.get("created"))
+        raw = next((r for pid, r in RAW.items() if new.get(pid) is latest), {})
+        log("DEBUG product keys:", sorted(raw.keys()))
+        log("DEBUG images field:", json.dumps(raw.get("images"))[:700])
+        log("DEBUG image url found:", latest.get("image"))
+        log("DEBUG image-ish keys:", {k: str(v)[:120] for k, v in raw.items()
+                                      if any(w in k.lower() for w in ("image", "media", "photo", "file", "thumb"))})
+        IMAGES[latest["slug"]] = latest.get("image")
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
              f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
