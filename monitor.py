@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from urllib.parse import urljoin
 import requests
+from database import record_snapshot
 
 SITE = "https://yeezy.com"
 STATE_FILE = "state.json"
@@ -369,6 +370,9 @@ def main():
     else:
         n = diff(old, new)
         log(f"{n} change(s) posted")
+
+    # Keep a durable SQLite history alongside the current comparison snapshot.
+    record_snapshot(old or {}, new, source="yeezy.com")
 
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(new, f, ensure_ascii=False, indent=1, sort_keys=True)
