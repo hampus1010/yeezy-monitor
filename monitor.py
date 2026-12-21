@@ -16,6 +16,7 @@ CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "").strip()
 ROLE_ID = re.sub(r"\D", "", os.environ.get("DISCORD_ROLE_ID", ""))  # numeric id of the @yzy role
 STORE_ID = os.environ.get("SWELL_STORE_ID", "").strip() or "yzy-prod"
 PUBLIC_KEY = os.environ.get("SWELL_PUBLIC_KEY", "").strip()
+WEBHOOK_FRIEND = os.environ.get("DISCORD_WEBHOOK_FRIEND", "").strip()  # optional 2nd server
 
 
 def log(*a):
@@ -148,6 +149,14 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
     if ping and ROLE_ID:
         payload["content"] = f"<@&{ROLE_ID}>"
         payload["allowed_mentions"] = {"roles": [ROLE_ID]}
+    if WEBHOOK_FRIEND:
+        # friend's server: same embed, but no role ping (the role only exists in your server)
+        try:
+            fr = requests.post(WEBHOOK_FRIEND, json={"embeds": [embed]}, timeout=15)
+            if fr.status_code >= 300:
+                log("friend webhook error", fr.status_code, fr.text[:200])
+        except Exception as e:
+            log("friend webhook exception", e)
     try:
         if WEBHOOK:
             r = requests.post(WEBHOOK, params={"wait": "true"}, json=payload, timeout=15)
