@@ -360,8 +360,7 @@ def main():
         IMAGES[latest["slug"]] = latest.get("image")
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
-             f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
-             f"Created: {fmt_date(latest.get('created'), day_only=True) if latest.get('created') else 'n/a'}",
+             f"Stock: {stock(latest['stock_level'], latest['stock_status'])}",
              link(latest), 0x57F287, ping=True)
         return
 
