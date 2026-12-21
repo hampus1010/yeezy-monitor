@@ -2,6 +2,7 @@
  "68458eea46044a00121aead7": {
   "active": true,
   "created": "2025-06-08T13:23:54.699Z",
+  "image": "https://cdn.swell.store/yzy-prod/68a31d1502f6760012be92f3/4527085a6f2ce7c32d7fd7a19e85c396/wb-01-black-1.png",
   "name": "WB 01",
   "price": 40,
   "revenue": 0,
@@ -46,6 +47,7 @@
  "6845b9d6db4c5200127204f0": {
   "active": true,
   "created": "2025-06-08T16:27:02.784Z",
+  "image": "https://cdn.swell.store/yzy-prod/68a31d909b8cfc0012a99230/5e55dc5d7891a854f08968eae910e1cc/sh-01-black-2_6b3c264d-0c3d-4711-93ca-c13ca1af52f8.png",
   "name": "SH 01",
   "price": 20,
   "revenue": 0,
@@ -90,6 +92,7 @@
  "6845bd2f3f91930012c6d313": {
   "active": true,
   "created": "2025-06-08T16:41:19.835Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f84552272f00012445907/a49d80c929e205247acac3c96b0670b5/PT-04-F.png",
   "name": "PT 04",
   "price": 40,
   "revenue": 0,
@@ -119,6 +122,7 @@
  "6845be9e75fc6500125696a0": {
   "active": true,
   "created": "2025-06-08T16:47:26.268Z",
+  "image": "https://cdn.swell.store/yzy-prod/68a32136165b3500129e9477/052cb3e3122e0951b6d0369b3ae75357/sk-01%203pack-1.png",
   "name": "SK 01",
   "price": 20,
   "revenue": 0,
@@ -148,6 +152,7 @@
  "686e79bb5abdda00122e9471": {
   "active": true,
   "created": "2025-07-09T14:16:27.907Z",
+  "image": "https://cdn.swell.store/yzy-prod/687e8f16218c5100126739d7/a096800e9738b2233f767fa5843c0b89/3.png",
   "name": "TT 02",
   "price": 20,
   "revenue": 0,
@@ -177,6 +182,7 @@
  "686e7a77bf1a8f001237674d": {
   "active": true,
   "created": "2025-07-09T14:19:35.143Z",
+  "image": "https://cdn.swell.store/yzy-prod/687e90090eb128001190750b/f963d5e3840f05a1cd1e415fd5eca1a5/53.png",
   "name": "TT 04",
   "price": 20,
   "revenue": 0,
@@ -206,6 +212,7 @@
  "686e7b2c6842420013391ca6": {
   "active": true,
   "created": "2025-07-09T14:22:36.792Z",
+  "image": "https://cdn.swell.store/yzy-prod/68961b8c128ce90011c78176/08a036ac54fa4b0ecc6cbbbe3931e03a/RESIZED-143.png",
   "name": "BD 03",
   "price": 20,
   "revenue": 0,
@@ -235,6 +242,7 @@
  "686e7b78746b6100136f09e2": {
   "active": true,
   "created": "2025-07-09T14:23:52.385Z",
+  "image": "https://cdn.swell.store/yzy-prod/687e8aca4148c40012e48d70/021abf1597d90dacb3a30c23ea9e751f/9.png",
   "name": "BD 04",
   "price": 40,
   "revenue": 0,
@@ -264,6 +272,7 @@
  "686e826927060600121f5e11": {
   "active": true,
   "created": "2025-07-09T14:53:29.846Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8451111a0b00121eace3/e2a2c375775a7ec79c03158e1683015d/image-1.png",
   "name": "LG 01",
   "price": 40,
   "revenue": 0,
@@ -293,6 +302,7 @@
  "686e838fbf1a8f0012377537": {
   "active": true,
   "created": "2025-07-09T14:58:23.221Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a6ef43d61f909001392ade3/38ef17dfe86190210ed0f7532859df6d/RESIZED-79.png",
   "name": "LG 04",
   "price": 40,
   "revenue": 0,
@@ -322,6 +332,7 @@
  "686e87d9bf1a8f00123781f7": {
   "active": true,
   "created": "2025-07-09T15:16:42.056Z",
+  "image": "https://cdn.swell.store/yzy-prod/687ea2b9eb8ed70012e7d0c5/e9c128927b59c42ee52d0983c030ddd1/67.png",
   "name": "TS 04",
   "price": 20,
   "revenue": 0,
@@ -351,6 +362,7 @@
  "6890dfcba4350e0012b9ff0c": {
   "active": true,
   "created": "2025-08-04T16:28:59.741Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8446d8b3b80012132aec/c4f346a0e3e69735f2503f868c62d1b0/RESIZED-105.png",
   "name": "BR 09",
   "price": 20,
   "revenue": 0,
@@ -380,6 +392,7 @@
  "6890e0391088c20012270602": {
   "active": true,
   "created": "2025-08-04T16:30:49.517Z",
+  "image": "https://cdn.swell.store/yzy-prod/6890e03a5ccd8b00126e6f70/c6c91e27cd5f37502a768360cda2b921/RESIZED-97.png",
   "name": "LG 13",
   "price": 40,
   "revenue": 0,
@@ -409,6 +422,7 @@
  "6890e21a5dea87001299d452": {
   "active": true,
   "created": "2025-08-04T16:38:50.454Z",
+  "image": "https://cdn.swell.store/yzy-prod/6890e21a879e3000110a8b64/7f91f2432aa600c50fbcde3137e95218/RESIZED-109.png",
   "name": "SH 06",
   "price": 20,
   "revenue": 0,
@@ -438,6 +452,7 @@
  "68913defa031e00012bbccac": {
   "active": true,
   "created": "2025-08-04T23:10:39.328Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f844d3309ac0012b0f3e0/d1507026c2560a0b79c99344f958c809/HEEL-1.png",
   "name": "HL 03",
   "price": 60,
   "revenue": 0,
@@ -497,6 +512,7 @@
  "68928b9424336500121dfa42": {
   "active": true,
   "created": "2025-08-05T22:54:12.850Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f844b652e9d001334a64d/14e9c4258f7edce3ea6b99b5cfd8f357/HOODIE-5.png",
   "name": "HD 03",
   "price": 40,
   "revenue": 0,
@@ -526,6 +542,7 @@
  "6893382cdc2b3e00120bcdd7": {
   "active": true,
   "created": "2025-08-06T11:10:36.332Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8448c04654001286f648/9483e8b96dd3478a395258b3473e9797/3B-1.png",
   "name": "HB 01",
   "price": 100,
   "revenue": 0,
@@ -585,6 +602,7 @@
  "6895706d6164f50012ea1226": {
   "active": true,
   "created": "2025-08-08T03:35:09.382Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8462876f8b00126c1d90/ffd2effabc2dabce604febb0f72a351d/SLIDE-1.png",
   "name": "YS 01",
   "price": 40,
   "revenue": 0,
@@ -674,6 +692,7 @@
  "689572a7002ddc0012c2dc7c": {
   "active": true,
   "created": "2025-08-08T03:44:39.549Z",
+  "image": "https://cdn.swell.store/yzy-prod/68957301128ce90011c69a8c/0d6a5c8bc73c8d8a68674c1f5df888ad/MENS%20RESIZED-98.png",
   "name": "BP 01",
   "price": 40,
   "revenue": 0,
@@ -693,6 +712,7 @@
  "68bc2acee8775e0012058d35": {
   "active": true,
   "created": "2025-09-06T12:36:30.479Z",
+  "image": "https://cdn.swell.store/yzy-prod/68bc2c826bd0e50012312e71/629eceb35da3574951b3fdf290500a51/sp-06-white-1.png",
   "name": "SP 06",
   "price": 40,
   "revenue": 0,
@@ -752,6 +772,7 @@
  "68f2b6622d235d00122dc266": {
   "active": true,
   "created": "2025-10-17T21:34:26.527Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8447fa236b001268540a/1cbc6b524723b1abb22fe7126278b53b/BX-01-1.png",
   "name": "BX 01",
   "price": 40,
   "revenue": 0,
@@ -781,6 +802,7 @@
  "68fbd0ac053ca600120c6dfb": {
   "active": true,
   "created": "2025-10-29T11:39:08.993Z",
+  "image": "https://cdn.swell.store/yzy-prod/6901fcdd8c2b9b00128189f2/f74df026f0abe0482903dcb175adb4ff/BD-10-1.png",
   "name": "BD 10",
   "price": 40,
   "revenue": 0,
@@ -810,6 +832,7 @@
  "68fbd99db5282900123c0e45": {
   "active": true,
   "created": "2025-10-24T19:55:09.350Z",
+  "image": "https://cdn.swell.store/yzy-prod/690b7a4131b28000124e0c07/d3dbbee34338b8f502bb59bee3254239/image-1.png",
   "name": "LG 14",
   "price": 40,
   "revenue": 0,
@@ -839,6 +862,7 @@
  "68fbda3cd111580012e9cbf2": {
   "active": true,
   "created": "2025-10-24T19:57:48.609Z",
+  "image": "https://cdn.swell.store/yzy-prod/68fd0e60e2ff5600127c3288/0261597ae64f4b63ba71ad19a3acf1d0/WJ-02-1.png",
   "name": "WJ-02",
   "price": 40,
   "revenue": 0,
@@ -868,6 +892,7 @@
  "68fccc3c2ab31600125cadd8": {
   "active": true,
   "created": "2025-10-25T13:10:20.718Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8457d38630001222f5e6/6f32f9dbc49a2527bc9e793af0522371/PT-05-1.png",
   "name": "PT 05",
   "price": 40,
   "revenue": 0,
@@ -897,6 +922,7 @@
  "6904bd74cf2f2e0012ba2365": {
   "active": true,
   "created": "2025-10-31T13:45:24.944Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f845cc997fa0012dc0685/da0eb8911f0ed0b3c94087dbf3f5e195/66.png",
   "name": "TS 03",
   "price": 40,
   "revenue": 0,
@@ -971,6 +997,7 @@
  "6904d206a838bc00127c565a": {
   "active": true,
   "created": "2025-10-31T15:13:10.361Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8453fcdcdc00111241bd/cf12592516af106288ec632d000dfea0/78.png",
   "name": "LS 03",
   "price": 20,
   "revenue": 0,
@@ -1015,6 +1042,7 @@
  "6904d397de5cae0012c1d18a": {
   "active": true,
   "created": "2025-10-31T15:19:51.828Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8460be8c950012815749/d9a276dc53f10f019740444b8e1088c2/76.png",
   "name": "TT 06",
   "price": 40,
   "revenue": 0,
@@ -1044,6 +1072,7 @@
  "69297cbb43af170012509aff": {
   "active": true,
   "created": "2025-11-28T10:43:07.271Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f8444569ce2001248d0b5/14528ed632c6c94636e9e02d82deee48/1_2024.png",
   "name": "BP 02",
   "price": 40,
   "revenue": 0,
@@ -1063,6 +1092,7 @@
  "694d83b11024850012bec98f": {
   "active": true,
   "created": "2025-12-25T18:34:25.375Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f84587cfd780013386495/e0dd783679b9e13c574444fc015d10e5/SG-03-BLACK-1.png",
   "name": "SG 03",
   "price": 20,
   "revenue": 0,
@@ -1082,6 +1112,7 @@
  "69fdb245c969ee001213a1b4": {
   "active": true,
   "created": "2026-05-08T09:52:05.850Z",
+  "image": "https://cdn.swell.store/yzy-prod/69fdb256b39a0f00125713e4/8b66d8c3d3ae2e5c825be5ef226da00c/YS-02-COAL-1.png",
   "name": "YS 02",
   "price": 50,
   "revenue": 0,
@@ -1171,6 +1202,7 @@
  "6a7f837903f19300134933c8": {
   "active": true,
   "created": "2026-08-14T21:07:05.768Z",
+  "image": "https://cdn.swell.store/yzy-prod/6aebdfd451db0f001289bcef/b3f7a8f0720cc56e3d8012564b2dd519/AB-01-BLACK-1.png",
   "name": "AB 01",
   "price": 100,
   "revenue": 0,
@@ -1250,6 +1282,7 @@
  "6a7f8440dc14e500123e02cb": {
   "active": true,
   "created": "2026-08-14T21:10:24.167Z",
+  "image": "https://cdn.swell.store/yzy-prod/6a7f843ba7583e0012f43ea2/45f6606568fd23fea5190df69d6c014b/800S-STEALTH-1.png",
   "name": "800S",
   "price": 140,
   "revenue": 0,
@@ -1329,6 +1362,7 @@
  "6a91f23ba077560011a4a653": {
   "active": true,
   "created": "2026-08-28T20:40:27.590Z",
+  "image": "https://cdn.swell.store/yzy-prod/6ab69ba14f1b4c0012b21bc3/3b1d020013a51eb4ed3f5acbe8161a0a/ks-01_flat.png",
   "name": "KS 01",
   "price": 40,
   "revenue": 0,
@@ -1418,6 +1452,7 @@
  "6a91f2d30942e900131a077b": {
   "active": true,
   "created": "2026-08-28T20:42:59.399Z",
+  "image": "https://cdn.swell.store/yzy-prod/6ab69b7458b48600123f1665/c011f3bf7a691a30a2c81947f824f069/kp-01_flat.png",
   "name": "KP 01",
   "price": 30,
   "revenue": 0,
