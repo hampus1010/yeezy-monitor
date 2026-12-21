@@ -154,8 +154,6 @@ TEST_MODE = os.environ.get("TEST_LAST", "").strip() in ("1", "true")
 
 
 def post(title, desc, url=None, color=0x5865F2, ping=False):
-    if url and url != SITE:
-        desc += f"\n\n**[Cop on Yeezy.com]({url})**"
     slug = url.rsplit("/", 1)[-1] if url else ""
     live = CREATED.get(slug)
     footer = f"yeezy.com  |  {fmt_date(live, day_only=True)}" if live else "yeezy.com"
