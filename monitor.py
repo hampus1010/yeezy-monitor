@@ -361,7 +361,7 @@ def main():
         post("TEST - Latest product",
              f"**{latest['name']}**\nPrice: {money(latest['price'])}\n"
              f"Stock: {stock(latest['stock_level'], latest['stock_status'])}\n"
-             f"Created: {fmt_date(latest.get('created')) if latest.get('created') else 'n/a'}",
+             f"Created: {fmt_date(latest.get('created'), day_only=True) if latest.get('created') else 'n/a'}",
              link(latest), 0x57F287, ping=True)
         return
 
