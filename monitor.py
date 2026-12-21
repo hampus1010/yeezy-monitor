@@ -150,7 +150,7 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
         payload["allowed_mentions"] = {"roles": [ROLE_ID]}
     try:
         if WEBHOOK:
-            r = requests.post(WEBHOOK, json=payload, timeout=15)
+            r = requests.post(WEBHOOK, params={"wait": "true"}, json=payload, timeout=15)
         elif BOT_TOKEN and CHANNEL_ID:
             r = requests.post(f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages",
                               headers={"Authorization": f"Bot {BOT_TOKEN}"}, json=payload, timeout=15)
@@ -159,6 +159,13 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
             return
         if r.status_code >= 300:
             log("discord error", r.status_code, r.text[:200])
+        elif BOT_TOKEN and CHANNEL_ID:
+            # publish so followers of the announcement channel receive it
+            c = requests.post(
+                f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages/{r.json()['id']}/crosspost",
+                headers={"Authorization": f"Bot {BOT_TOKEN}"}, timeout=15)
+            if c.status_code >= 300:
+                log("crosspost error", c.status_code, c.text[:200])
     except Exception as e:
         log("discord exception", e)
 
