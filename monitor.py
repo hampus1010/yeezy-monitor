@@ -101,7 +101,8 @@ def fetch_products():
     raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
 
 
-IMAGES = {}  # product slug -> first image url (filled from the API and from state.json)
+IMAGES = {}   # product slug -> first image url (filled from the API and from state.json)
+CREATED = {}  # product slug -> date the product was created/went live (ISO string)
 
 
 def first_image(p):
@@ -139,12 +140,12 @@ TZ = ZoneInfo("Europe/Stockholm")
 MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
 
 
-def fmt_date(x=None):
-    """ISO string (or now) -> '20 dec 2026 23:13' in Swedish time."""
+def fmt_date(x=None, day_only=False):
+    """ISO string (or now) -> '20 dec 2026 23:13' in Swedish time ('20 dec 2026' if day_only)."""
     try:
         d = datetime.fromisoformat(x.replace("Z", "+00:00")) if x else datetime.now(timezone.utc)
         d = d.astimezone(TZ)
-        return f"{d.day} {MONTHS[d.month - 1]} {d.year} {d:%H:%M}"
+        return f"{d.day} {MONTHS[d.month - 1]} {d.year}" + ("" if day_only else f" {d:%H:%M}")
     except Exception:
         return x or "n/a"
 
@@ -155,11 +156,14 @@ TEST_MODE = os.environ.get("TEST_LAST", "").strip() in ("1", "true")
 def post(title, desc, url=None, color=0x5865F2, ping=False):
     if url and url != SITE:
         desc += f"\n\n**[Cop on Yeezy.com]({url})**"
+    slug = url.rsplit("/", 1)[-1] if url else ""
+    live = CREATED.get(slug)
+    footer = f"yeezy.com  |  {fmt_date(live, day_only=True)}" if live else "yeezy.com"
     embed = {"title": title, "description": desc[:4000], "color": color,
-             "footer": {"text": f"yeezy.com  |  {fmt_date()}"}}
+             "footer": {"text": footer}}
     if url:
         embed["url"] = url
-        img = IMAGES.get(url.rsplit("/", 1)[-1])
+        img = IMAGES.get(slug)
         if img:
             embed["image"] = {"url": img}
     payload = {"embeds": [embed]}
@@ -302,6 +306,8 @@ def main():
         for pr in src.values():
             if pr.get("slug") and pr.get("image"):
                 IMAGES[pr["slug"]] = pr["image"]
+            if pr.get("slug") and pr.get("created"):
+                CREATED[pr["slug"]] = pr["created"]
     log(f"fetched {len(new)} products")
     if old and len(new) < max(1, len(old) // 2):
         raise RuntimeError(f"Suspicious result: {len(new)} products now vs {len(old)} in state; "
