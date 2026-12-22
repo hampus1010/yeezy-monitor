@@ -1538,5 +1538,80 @@
     "stock": null
    }
   }
+ },
+ "6b2ae73712395056dc2d9149": {
+  "active": true,
+  "created": "2026-12-22T21:10:15.725Z",
+  "image": "https://cdn.swell.store/yzy-prod/6b2ae73139bbe1bbed216340/7711b239f6e2f4750f0388e12e9946be/TC-02-BLACK-1.png",
+  "name": "TC 02",
+  "price": 0,
+  "revenue": 0,
+  "sale_price": null,
+  "slug": "tc-02",
+  "sold": 0,
+  "stock_level": null,
+  "stock_status": "out_of_stock",
+  "variants": {
+   "6b2ae73812395056dc2d9156": {
+    "name": "Black, 1, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae73812395056dc2d9157": {
+    "name": "Black, 2, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae73812395056dc2d9158": {
+    "name": "Black, 3, blank",
+    "price": 0,
+    "stock": null
+   }
+  }
+ },
+ "6b2ae74f7fc3eafc6eecae52": {
+  "active": true,
+  "created": "2026-12-22T21:10:39.522Z",
+  "image": "https://cdn.swell.store/yzy-prod/6b2ae749cbb3318c15f147d3/da315d465da57b1edf9ecd0932a59718/BB-11-BLACK-1.png",
+  "name": "BB 11",
+  "price": 0,
+  "revenue": 0,
+  "sale_price": null,
+  "slug": "bb-11",
+  "sold": 0,
+  "stock_level": null,
+  "stock_status": "out_of_stock",
+  "variants": {
+   "6b2ae74f7fc3eafc6eecae60": {
+    "name": "Black, 1, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae74f7fc3eafc6eecae61": {
+    "name": "Black, 2, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae74f7fc3eafc6eecae62": {
+    "name": "Black, 3, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae74f7fc3eafc6eecae63": {
+    "name": "Brown, 3, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae74f7fc3eafc6eecae64": {
+    "name": "Brown, 2, blank",
+    "price": 0,
+    "stock": null
+   },
+   "6b2ae74f7fc3eafc6eecae65": {
+    "name": "Brown, 1, blank",
+    "price": 0,
+    "stock": null
+   }
+  }
  }
 }
