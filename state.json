@@ -1134,67 +1134,67 @@
    },
    "6a7f83d1921420001219184e": {
     "name": "Mud, 4",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d1921420001219184f": {
     "name": "Brown, 5",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d19214200012191850": {
     "name": "Brown, 6",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d19214200012191863": {
     "name": "Brown, 16",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d19214200012191864": {
     "name": "Brown, 15",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d19214200012191865": {
     "name": "Brown, 14",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d19214200012191878": {
     "name": "Brown, 13",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d19214200012191879": {
     "name": "Brown, 12",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d1921420001219187a": {
     "name": "Brown, 11",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d1921420001219189f": {
     "name": "Brown, 10",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d192142000121918a0": {
     "name": "Brown, 9",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d192142000121918a1": {
     "name": "Brown, 8",
-    "price": 50,
+    "price": 0,
     "stock": null
    },
    "6a7f83d292142000121918cd": {
     "name": "Brown, 7",
-    "price": 50,
+    "price": 0,
     "stock": null
    }
   }
@@ -1202,9 +1202,9 @@
  "6a7f837903f19300134933c8": {
   "active": true,
   "created": "2026-08-14T21:07:05.768Z",
-  "image": "https://cdn.swell.store/yzy-prod/6aebdfd451db0f001289bcef/b3f7a8f0720cc56e3d8012564b2dd519/AB-01-BLACK-1.png",
+  "image": "https://cdn.swell.store/yzy-prod/6b2ae76d26b4191857807ffe/b7ca71a29876856152e4d41b14ba1d6f/AB-01-MODEL-2.jpg",
   "name": "AB 01",
-  "price": 100,
+  "price": 0,
   "revenue": 0,
   "sale_price": null,
   "slug": "ab-01",
@@ -1214,67 +1214,67 @@
   "variants": {
    "6a7f837903f19300134933f9": {
     "name": "Black, 4",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837903f19300134933fa": {
     "name": "Black, 6",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837903f19300134933fb": {
     "name": "Black, 5",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837903f193001349340e": {
     "name": "Black, 16",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837903f193001349340f": {
     "name": "Black, 15",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837903f1930013493410": {
     "name": "Black, 14",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f1930013493423": {
     "name": "Black, 13",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f1930013493424": {
     "name": "Black, 12",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f1930013493425": {
     "name": "Black, 11",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f1930013493440": {
     "name": "Black, 10",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f1930013493441": {
     "name": "Black, 9",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f1930013493442": {
     "name": "Black, 8",
-    "price": 120,
+    "price": 0,
     "stock": null
    },
    "6a7f837a03f193001349344a": {
     "name": "Black, 7",
-    "price": 120,
+    "price": 0,
     "stock": null
    }
   }
