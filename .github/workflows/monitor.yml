@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # always start from the newest state.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
