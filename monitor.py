@@ -159,6 +159,7 @@ def normalize(results):
             "stock_level": p.get("stock_level"),
             "stock_status": p.get("stock_status"),
             "variants": {v["id"]: {"name": v.get("name"), "stock": v.get("stock_level"),
+                                   "status": v.get("stock_status"),
                                    "price": v.get("price")} for v in variants},
         }
     return out
@@ -260,6 +261,7 @@ def diff(old, new):
                  link(p), 0x57F287, ping=True); n += 1
             continue
         p["sold"], p["revenue"] = o.get("sold", 0), o.get("revenue", 0)
+        restocked = False
 
         if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
             post("Price change",
@@ -290,22 +292,33 @@ def diff(old, new):
             if o["stock_status"] != p["stock_status"]:
                 lines.append(f"Status: {stock(None, o['stock_status'])} -> {stock(None, p['stock_status'])}")
             restock = not is_in(o["stock_level"], o["stock_status"]) and is_in(p["stock_level"], p["stock_status"])
+            restocked = restock
             post("Restock" if restock else "Stock change", "\n".join(lines),
                  link(p), 0x57F287 if restock else 0x5865F2, ping=restock)
             n += 1
 
-        var_lines = []
+        back, gone, var_lines = [], [], []
         for vid, v in p["variants"].items():
             ov = o["variants"].get(vid)
+            now_in = is_in(v["stock"], v.get("status"))
             if ov is None:
-                var_lines.append(f"{v['name']}: new (stock {v['stock'] if v['stock'] is not None else 'n/a'})")
-            elif ov["stock"] != v["stock"]:
+                (back if now_in else var_lines).append(f"{v['name']}: new")
+                continue
+            # older saved state has no size status yet: nothing to compare against
+            if "status" in ov and ov["status"] != v.get("status"):
+                was_in = is_in(ov["stock"], ov["status"])
+                if now_in and not was_in:
+                    back.append(f"{v['name']}: back in stock")
+                elif was_in and not now_in:
+                    gone.append(f"{v['name']}: sold out")
+            if ov["stock"] != v["stock"]:
                 var_lines.append(f"{v['name']}: {ov['stock'] if ov['stock'] is not None else 'n/a'}"
                                  f" -> {v['stock'] if v['stock'] is not None else 'n/a'}")
-        if var_lines:
-            more = f"\n(+{len(var_lines) - 15} more)" if len(var_lines) > 15 else ""
-            post("Variant stock", f"**{p['name']}**\n" + "\n".join(var_lines[:15]) + more,
-                 link(p), 0x5865F2); n += 1
+        lines = back + gone + var_lines
+        if lines:
+            more = f"\n(+{len(lines) - 15} more)" if len(lines) > 15 else ""
+            post("Size restock" if back else "Size stock", f"**{p['name']}**\n" + "\n".join(lines[:15]) + more,
+                 link(p), 0x57F287 if back else 0x5865F2, ping=bool(back) and not restocked); n += 1
 
     for pid, o in old.items():
         if pid not in new:
@@ -331,12 +344,6 @@ def main():
             if pr.get("slug") and pr.get("created"):
                 CREATED[pr["slug"]] = pr["created"]
     log(f"fetched {len(new)} products")
-    for raw in RAW.values():
-        if raw.get("slug") == "ls-03":  # temporary debug: how are sizes/colors reported?
-            skip = ("images", "description", "content", "meta_description", "variants")
-            log("DEBUG product:", json.dumps({k: v for k, v in raw.items() if k not in skip}))
-            for v in (raw.get("variants") or {}).get("results", []):
-                log("DEBUG variant:", json.dumps({k: x for k, x in v.items() if k != "images"}))
     if old and len(new) < max(1, len(old) // 2):
         raise RuntimeError(f"Suspicious result: {len(new)} products now vs {len(old)} in state; "
                            "not posting or saving (probably a partial API answer).")
