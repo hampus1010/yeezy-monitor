@@ -331,6 +331,12 @@ def main():
             if pr.get("slug") and pr.get("created"):
                 CREATED[pr["slug"]] = pr["created"]
     log(f"fetched {len(new)} products")
+    for raw in RAW.values():
+        if raw.get("slug") == "ls-03":  # temporary debug: how are sizes/colors reported?
+            skip = ("images", "description", "content", "meta_description", "variants")
+            log("DEBUG product:", json.dumps({k: v for k, v in raw.items() if k not in skip}))
+            for v in (raw.get("variants") or {}).get("results", []):
+                log("DEBUG variant:", json.dumps({k: x for k, x in v.items() if k != "images"}))
     if old and len(new) < max(1, len(old) // 2):
         raise RuntimeError(f"Suspicious result: {len(new)} products now vs {len(old)} in state; "
                            "not posting or saving (probably a partial API answer).")
