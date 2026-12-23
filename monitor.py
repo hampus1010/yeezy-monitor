@@ -1,4 +1,3 @@
-"""Yeezy.com (Swell) monitor -> Discord. Runs once per invocation (GitHub Actions cron)."""
 import base64, json, os, re, sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -13,23 +12,21 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 WEBHOOK = os.environ.get("DISCORD_WEBHOOK", "").strip()
 BOT_TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
 CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "").strip()
-ROLE_ID = re.sub(r"\D", "", os.environ.get("DISCORD_ROLE_ID", ""))  # numeric id of the @yzy role
+ROLE_ID = re.sub(r"\D", "", os.environ.get("DISCORD_ROLE_ID", ""))
 STORE_ID = os.environ.get("SWELL_STORE_ID", "").strip() or "yzy-prod"
 PUBLIC_KEY = os.environ.get("SWELL_PUBLIC_KEY", "").strip()
-WEBHOOK_FRIEND = os.environ.get("DISCORD_WEBHOOK_FRIEND", "").strip()  # optional 2nd server
+WEBHOOK_FRIEND = os.environ.get("DISCORD_WEBHOOK_FRIEND", "").strip()
 
 
 def log(*a):
     print(*a, flush=True)
 
 
-# ---------- key discovery ----------
 KEY_RE = re.compile(r'pk_(?:live_|test_)?[A-Za-z0-9]{16,}')
 JS_REF_RE = re.compile(r'["\'`(]((?:\.{0,2}/|/)?[A-Za-z0-9_\-./@]+\.(?:js|mjs)(?:\?[^"\'`)\s]*)?)["\'`)]')
 
 
 def discover_key():
-    """Crawl the site's JS (following chunk references) looking for a Swell public key."""
     r = requests.get(SITE, headers=UA, timeout=20)
     r.raise_for_status()
     html = r.text
@@ -65,7 +62,6 @@ def discover_key():
     return store, key
 
 
-# ---------- fetching products ----------
 def candidates(store, key):
     b = lambda s: base64.b64encode(s.encode()).decode()
     yield f"{store}.swell.store/api + raw key", \
@@ -101,16 +97,15 @@ def fetch_products():
     raise RuntimeError("No Swell endpoint worked. Last: " + str(last))
 
 
-IMAGES = {}   # product slug -> first image url (filled from the API and from state.json)
-CREATED = {}  # product slug -> date the product was created/went live (ISO string)
+IMAGES = {}
+CREATED = {}
 
 
 IMG_URL_RE = re.compile(r'^https?://\S+?\.(?:png|jpe?g|webp|gif)(?:\?\S*)?$', re.I)
-RAW = {}  # product id -> raw API product (only used for the test-mode debug output)
+RAW = {}
 
 
 def find_image_url(obj):
-    """Depth-first search for the first string that looks like an image URL."""
     if isinstance(obj, str):
         return obj if IMG_URL_RE.match(obj) else None
     if isinstance(obj, dict):
@@ -132,7 +127,6 @@ def find_image_url(obj):
 
 
 def clean_image(u):
-    """Use the original file, not yeezy.com's resized/avif cdn-cgi copy (Discord can't show avif)."""
     if u and "/cdn-cgi/image/" in u:
         rest = u.split("/cdn-cgi/image/", 1)[1]
         if "/" in rest:
@@ -141,13 +135,11 @@ def clean_image(u):
 
 
 def first_image(p):
-    """First product image URL from a Swell product, or None."""
     for im in p.get("images") or []:
         f = im.get("file") if isinstance(im, dict) else None
         u = f.get("url") if isinstance(f, dict) else None
         if u:
             return clean_image(u)
-    # fallback: any image-looking URL anywhere in the product (images, content, meta ...)
     return clean_image(find_image_url(p))
 
 
@@ -172,13 +164,11 @@ def normalize(results):
     return out
 
 
-# ---------- discord ----------
 TZ = ZoneInfo("Europe/Stockholm")
 MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
 
 
 def fmt_date(x=None, day_only=False):
-    """ISO string (or now) -> '20 dec 2026 23:13' in Swedish time ('20 dec 2026' if day_only)."""
     try:
         d = datetime.fromisoformat(x.replace("Z", "+00:00")) if x else datetime.now(timezone.utc)
         d = d.astimezone(TZ)
@@ -206,7 +196,6 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
         payload["content"] = f"<@&{ROLE_ID}>"
         payload["allowed_mentions"] = {"roles": [ROLE_ID]}
     if WEBHOOK_FRIEND:
-        # friend's server: same embed, but no role ping (the role only exists in your server)
         try:
             fr = requests.post(WEBHOOK_FRIEND, json={"embeds": [embed]}, timeout=15)
             if fr.status_code >= 300:
@@ -225,7 +214,6 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
         if r.status_code >= 300:
             log("discord error", r.status_code, r.text[:200])
         elif BOT_TOKEN and CHANNEL_ID:
-            # publish so followers of the announcement channel receive it
             c = requests.post(
                 f"https://discord.com/api/v10/channels/{CHANNEL_ID}/messages/{r.json()['id']}/crosspost",
                 headers={"Authorization": f"Bot {BOT_TOKEN}"}, timeout=15)
@@ -251,7 +239,6 @@ def money(x):
 
 
 def is_in(level, status):
-    """Purchasable? Trust the status when present, otherwise the stock level."""
     if status:
         return status in ("in_stock", "available", "backorder")
     return isinstance(level, (int, float)) and level > 0
