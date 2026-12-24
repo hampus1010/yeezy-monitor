@@ -978,7 +978,7 @@
    "68fbda3cd111580012e9cbff": {
     "name": "Black, 1, blank",
     "price": 40,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "68fbda3cd111580012e9cc00": {
