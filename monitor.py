@@ -266,7 +266,6 @@ def diff(old, new):
                  link(p), 0x57F287, ping=True); n += 1
             continue
         p["sold"], p["revenue"] = o.get("sold", 0), o.get("revenue", 0)
-        restocked = False
 
         if (o["price"], o["sale_price"]) != (p["price"], p["sale_price"]):
             post("Price change",
@@ -277,7 +276,7 @@ def diff(old, new):
         if o["active"] != p["active"]:
             state = "now ACTIVE" if p["active"] else "now inactive"
             post("Visibility change", f"**{p['name']}** is {state}",
-                 link(p), 0xEB459E, ping=bool(p["active"])); n += 1
+                 link(p), 0xEB459E); n += 1
 
         if (o["stock_level"], o["stock_status"]) != (p["stock_level"], p["stock_status"]):
             lines = [f"**{p['name']}**", f"Price: {money(unit_price(p))}",
@@ -297,9 +296,8 @@ def diff(old, new):
             if o["stock_status"] != p["stock_status"]:
                 lines.append(f"Status: {stock(None, o['stock_status'])} -> {stock(None, p['stock_status'])}")
             restock = not is_in(o["stock_level"], o["stock_status"]) and is_in(p["stock_level"], p["stock_status"])
-            restocked = restock
             post("Restock" if restock else "Stock change", "\n".join(lines),
-                 link(p), 0x57F287 if restock else 0x5865F2, ping=restock)
+                 link(p), 0x57F287 if restock else 0x5865F2)
             n += 1
 
         back, gone, var_lines = [], [], []
@@ -322,8 +320,8 @@ def diff(old, new):
         lines = back + gone + var_lines
         if lines:
             more = f"\n(+{len(lines) - 15} more)" if len(lines) > 15 else ""
-            post("Size restock" if back else "Size stock", f"**{p['name']}**\n" + "\n".join(lines[:15]) + more,
-                 link(p), 0x57F287 if back else 0x5865F2, ping=bool(back) and not restocked); n += 1
+            post("Size restock" if back else "Stock change", f"**{p['name']}**\n" + "\n".join(lines[:15]) + more,
+                 link(p), 0x57F287 if back else 0x5865F2); n += 1
 
     for pid, o in old.items():
         if pid not in new:
