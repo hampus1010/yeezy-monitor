@@ -16,6 +16,7 @@ ROLE_ID = re.sub(r"\D", "", os.environ.get("DISCORD_ROLE_ID", ""))
 STORE_ID = os.environ.get("SWELL_STORE_ID", "").strip() or "yzy-prod"
 PUBLIC_KEY = os.environ.get("SWELL_PUBLIC_KEY", "").strip()
 WEBHOOK_FRIEND = os.environ.get("DISCORD_WEBHOOK_FRIEND", "").strip()
+ROLE_ID_FRIEND = "1433255501881278484"  # ping role in the friend's server
 
 
 def log(*a):
@@ -197,8 +198,12 @@ def post(title, desc, url=None, color=0x5865F2, ping=False):
         payload["content"] = f"<@&{ROLE_ID}>"
         payload["allowed_mentions"] = {"roles": [ROLE_ID]}
     if WEBHOOK_FRIEND:
+        friend_payload = {"embeds": [embed]}
+        if ping:
+            friend_payload["content"] = f"<@&{ROLE_ID_FRIEND}>"
+            friend_payload["allowed_mentions"] = {"roles": [ROLE_ID_FRIEND]}
         try:
-            fr = requests.post(WEBHOOK_FRIEND, json={"embeds": [embed]}, timeout=15)
+            fr = requests.post(WEBHOOK_FRIEND, json=friend_payload, timeout=15)
             if fr.status_code >= 300:
                 log("friend webhook error", fr.status_code, fr.text[:200])
         except Exception as e:
