@@ -1753,18 +1753,18 @@
   "slug": "tc-02",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "out_of_stock",
+  "stock_status": "in_stock",
   "variants": {
    "6b2ae73812395056dc2d9156": {
     "name": "Black, 1, blank",
     "price": 120,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6b2ae73812395056dc2d9157": {
     "name": "Black, 2, blank",
     "price": 120,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6b2ae73812395056dc2d9158": {
@@ -1786,12 +1786,12 @@
   "slug": "bb-11",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "out_of_stock",
+  "stock_status": "in_stock",
   "variants": {
    "6b2ae74f7fc3eafc6eecae60": {
     "name": "Black, 1, blank",
     "price": 140,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae61": {
@@ -1815,13 +1815,13 @@
    "6b2ae74f7fc3eafc6eecae64": {
     "name": "Brown, 2, blank",
     "price": 140,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae65": {
     "name": "Brown, 1, blank",
     "price": 140,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    }
   }
