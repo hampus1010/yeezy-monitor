@@ -1268,79 +1268,79 @@
    },
    "6a7f83d1921420001219184e": {
     "name": "Mud, 4",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d1921420001219184f": {
     "name": "Brown, 5",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d19214200012191850": {
     "name": "Brown, 6",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d19214200012191863": {
     "name": "Brown, 16",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d19214200012191864": {
     "name": "Brown, 15",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d19214200012191865": {
     "name": "Brown, 14",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d19214200012191878": {
     "name": "Brown, 13",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d19214200012191879": {
     "name": "Brown, 12",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d1921420001219187a": {
     "name": "Brown, 11",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d1921420001219189f": {
     "name": "Brown, 10",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d192142000121918a0": {
     "name": "Brown, 9",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d192142000121918a1": {
     "name": "Brown, 8",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f83d292142000121918cd": {
     "name": "Brown, 7",
-    "price": 0,
+    "price": 50,
     "status": "out_of_stock",
     "stock": null
    }
@@ -1351,7 +1351,7 @@
   "created": "2026-08-14T21:07:05.768Z",
   "image": "https://cdn.swell.store/yzy-prod/6b2ae76d26b4191857807ffe/b7ca71a29876856152e4d41b14ba1d6f/AB-01-MODEL-2.jpg",
   "name": "AB 01",
-  "price": 0,
+  "price": 160,
   "revenue": 0,
   "sale_price": null,
   "slug": "ab-01",
@@ -1361,79 +1361,79 @@
   "variants": {
    "6a7f837903f19300134933f9": {
     "name": "Black, 4",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837903f19300134933fa": {
     "name": "Black, 6",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837903f19300134933fb": {
     "name": "Black, 5",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837903f193001349340e": {
     "name": "Black, 16",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837903f193001349340f": {
     "name": "Black, 15",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837903f1930013493410": {
     "name": "Black, 14",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493423": {
     "name": "Black, 13",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493424": {
     "name": "Black, 12",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493425": {
     "name": "Black, 11",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493440": {
     "name": "Black, 10",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493441": {
     "name": "Black, 9",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493442": {
     "name": "Black, 8",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f193001349344a": {
     "name": "Black, 7",
-    "price": 0,
+    "price": 160,
     "status": "out_of_stock",
     "stock": null
    }
@@ -1747,7 +1747,7 @@
   "created": "2026-12-22T21:10:15.725Z",
   "image": "https://cdn.swell.store/yzy-prod/6b2ae73139bbe1bbed216340/7711b239f6e2f4750f0388e12e9946be/TC-02-BLACK-1.png",
   "name": "TC 02",
-  "price": 0,
+  "price": 120,
   "revenue": 0,
   "sale_price": null,
   "slug": "tc-02",
@@ -1757,19 +1757,19 @@
   "variants": {
    "6b2ae73812395056dc2d9156": {
     "name": "Black, 1, blank",
-    "price": 0,
+    "price": 120,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae73812395056dc2d9157": {
     "name": "Black, 2, blank",
-    "price": 0,
+    "price": 120,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae73812395056dc2d9158": {
     "name": "Black, 3, blank",
-    "price": 0,
+    "price": 120,
     "status": "out_of_stock",
     "stock": null
    }
@@ -1780,7 +1780,7 @@
   "created": "2026-12-22T21:10:39.522Z",
   "image": "https://cdn.swell.store/yzy-prod/6b2ae749cbb3318c15f147d3/da315d465da57b1edf9ecd0932a59718/BB-11-BLACK-1.png",
   "name": "BB 11",
-  "price": 0,
+  "price": 140,
   "revenue": 0,
   "sale_price": null,
   "slug": "bb-11",
@@ -1790,37 +1790,37 @@
   "variants": {
    "6b2ae74f7fc3eafc6eecae60": {
     "name": "Black, 1, blank",
-    "price": 0,
+    "price": 140,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae61": {
     "name": "Black, 2, blank",
-    "price": 0,
+    "price": 140,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae62": {
     "name": "Black, 3, blank",
-    "price": 0,
+    "price": 140,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae63": {
     "name": "Brown, 3, blank",
-    "price": 0,
+    "price": 140,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae64": {
     "name": "Brown, 2, blank",
-    "price": 0,
+    "price": 140,
     "status": "out_of_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae65": {
     "name": "Brown, 1, blank",
-    "price": 0,
+    "price": 140,
     "status": "out_of_stock",
     "stock": null
    }
