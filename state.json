@@ -1275,13 +1275,13 @@
    "6a7f83d1921420001219184f": {
     "name": "Brown, 5",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d19214200012191850": {
     "name": "Brown, 6",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d19214200012191863": {
@@ -1293,7 +1293,7 @@
    "6a7f83d19214200012191864": {
     "name": "Brown, 15",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d19214200012191865": {
@@ -1305,13 +1305,13 @@
    "6a7f83d19214200012191878": {
     "name": "Brown, 13",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d19214200012191879": {
     "name": "Brown, 12",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d1921420001219187a": {
@@ -1323,13 +1323,13 @@
    "6a7f83d1921420001219189f": {
     "name": "Brown, 10",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d192142000121918a0": {
     "name": "Brown, 9",
     "price": 50,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f83d192142000121918a1": {
