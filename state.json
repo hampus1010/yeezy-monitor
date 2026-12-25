@@ -1689,7 +1689,7 @@
    "6adf79e52a46cd0012707110": {
     "name": "Black, 5, blank",
     "price": 30,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6adf79e52a46cd0012707111": {
