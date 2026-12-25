@@ -1023,7 +1023,7 @@
    "68fccc3c2ab31600125caddd": {
     "name": "Black, 3, blank",
     "price": 40,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    }
   }
