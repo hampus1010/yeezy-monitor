@@ -1357,7 +1357,7 @@
   "slug": "ab-01",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "in_stock",
+  "stock_status": "out_of_stock",
   "variants": {
    "6a7f837903f19300134933f9": {
     "name": "Black, 4",
@@ -1398,7 +1398,7 @@
    "6a7f837a03f1930013493423": {
     "name": "Black, 13",
     "price": 160,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493424": {
@@ -1797,7 +1797,7 @@
    "6b2ae74f7fc3eafc6eecae61": {
     "name": "Black, 2, blank",
     "price": 140,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae62": {
