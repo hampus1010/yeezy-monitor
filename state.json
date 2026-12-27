@@ -828,7 +828,7 @@
    "68bc2ca065ef19001218e81e": {
     "name": "White, 1, blank",
     "price": 40,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "68bc2ca065ef19001218e81f": {
