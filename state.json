@@ -1357,7 +1357,7 @@
   "slug": "ab-01",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "out_of_stock",
+  "stock_status": "in_stock",
   "variants": {
    "6a7f837903f19300134933f9": {
     "name": "Black, 4",
@@ -1398,13 +1398,13 @@
    "6a7f837a03f1930013493423": {
     "name": "Black, 13",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f1930013493424": {
     "name": "Black, 12",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f1930013493425": {
@@ -1416,7 +1416,7 @@
    "6a7f837a03f1930013493440": {
     "name": "Black, 10",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f1930013493441": {
@@ -1428,7 +1428,7 @@
    "6a7f837a03f1930013493442": {
     "name": "Black, 8",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f193001349344a": {
@@ -1809,7 +1809,7 @@
    "6b2ae74f7fc3eafc6eecae63": {
     "name": "Brown, 3, blank",
     "price": 140,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae64": {
