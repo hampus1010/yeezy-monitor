@@ -1434,7 +1434,7 @@
    "6a7f837a03f193001349344a": {
     "name": "Black, 7",
     "price": 160,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    }
   }
