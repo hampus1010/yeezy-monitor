@@ -1422,7 +1422,7 @@
    "6a7f837a03f1930013493441": {
     "name": "Black, 9",
     "price": 160,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493442": {
@@ -1797,7 +1797,7 @@
    "6b2ae74f7fc3eafc6eecae61": {
     "name": "Black, 2, blank",
     "price": 140,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6b2ae74f7fc3eafc6eecae62": {
