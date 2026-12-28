@@ -1006,12 +1006,12 @@
   "slug": "pt-05",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "out_of_stock",
+  "stock_status": "in_stock",
   "variants": {
    "68fccc3c2ab31600125caddb": {
     "name": "Black, 1, blank",
     "price": 40,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "68fccc3c2ab31600125caddc": {
@@ -1398,7 +1398,7 @@
    "6a7f837a03f1930013493423": {
     "name": "Black, 13",
     "price": 160,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6a7f837a03f1930013493424": {
@@ -1416,25 +1416,25 @@
    "6a7f837a03f1930013493440": {
     "name": "Black, 10",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f1930013493441": {
     "name": "Black, 9",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f1930013493442": {
     "name": "Black, 8",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "6a7f837a03f193001349344a": {
     "name": "Black, 7",
     "price": 160,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    }
   }
