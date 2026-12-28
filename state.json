@@ -1357,7 +1357,7 @@
   "slug": "ab-01",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "in_stock",
+  "stock_status": "out_of_stock",
   "variants": {
    "6a7f837903f19300134933f9": {
     "name": "Black, 4",
@@ -1434,7 +1434,7 @@
    "6a7f837a03f193001349344a": {
     "name": "Black, 7",
     "price": 160,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    }
   }
