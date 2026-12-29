@@ -1006,12 +1006,12 @@
   "slug": "pt-05",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "in_stock",
+  "stock_status": "out_of_stock",
   "variants": {
    "68fccc3c2ab31600125caddb": {
     "name": "Black, 1, blank",
     "price": 40,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "68fccc3c2ab31600125caddc": {
