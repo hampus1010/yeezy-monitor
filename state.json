@@ -1786,7 +1786,7 @@
   "slug": "bb-11",
   "sold": 0,
   "stock_level": null,
-  "stock_status": "in_stock",
+  "stock_status": "out_of_stock",
   "variants": {
    "6b2ae74f7fc3eafc6eecae60": {
     "name": "Black, 1, blank",
@@ -1821,7 +1821,7 @@
    "6b2ae74f7fc3eafc6eecae65": {
     "name": "Brown, 1, blank",
     "price": 140,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    }
   }
