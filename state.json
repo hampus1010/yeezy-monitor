@@ -912,7 +912,7 @@
    "68fbd0ac053ca600120c6dfd": {
     "name": "Black, 1, blank",
     "price": 40,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "68fbd0ac053ca600120c6dfe": {
