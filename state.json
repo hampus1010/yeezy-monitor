@@ -1149,7 +1149,7 @@
    "694d839dcdb7880012c54382": {
     "name": "White, 3, blank",
     "price": 20,
-    "status": "out_of_stock",
+    "status": "in_stock",
     "stock": null
    },
    "694d839ddb942c001211c305": {
@@ -1620,7 +1620,7 @@
    "6adf7a071a6cd30012d73f41": {
     "name": "Tan, 4, blank",
     "price": 40,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6ae0fd29486a8f0012467ba5": {
@@ -1695,13 +1695,13 @@
    "6adf79e52a46cd0012707111": {
     "name": "Black, 4, blank",
     "price": 30,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6adf79f0747a410012294da4": {
     "name": "Tan, 1, blank",
     "price": 30,
-    "status": "in_stock",
+    "status": "out_of_stock",
     "stock": null
    },
    "6adf79f0747a410012294da5": {
