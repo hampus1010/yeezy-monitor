@@ -673,7 +673,7 @@
   "created": "2025-08-08T03:35:09.382Z",
   "image": "https://cdn.swell.store/yzy-prod/6a7f8462876f8b00126c1d90/ffd2effabc2dabce604febb0f72a351d/SLIDE-1.png",
   "name": "YS 01",
-  "price": 40,
+  "price": 50,
   "revenue": 0,
   "sale_price": null,
   "slug": "ys-01",
@@ -683,91 +683,91 @@
   "variants": {
    "6895706d6164f50012ea1236": {
     "name": "Black, 5",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6895706d6164f50012ea1237": {
     "name": "Black, 4",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5036231560012dc2080": {
     "name": "Chocolate, 4",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5036231560012dc2081": {
     "name": "Chocolate, 5",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5036231560012dc2082": {
     "name": "Chocolate, 6",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc2192": {
     "name": "Chocolate, 16",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21a2": {
     "name": "Chocolate, 15",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21a3": {
     "name": "Chocolate, 14",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21a4": {
     "name": "Chocolate, 13",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21bd": {
     "name": "Chocolate, 12",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21c2": {
     "name": "Chocolate, 11",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21c3": {
     "name": "Chocolate, 10",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21d1": {
     "name": "Chocolate, 9",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21d6": {
     "name": "Chocolate, 8",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    },
    "6904f5046231560012dc21d7": {
     "name": "Chocolate, 7",
-    "price": 40,
+    "price": 50,
     "status": "in_stock",
     "stock": null
    }
